@@ -1,23 +1,30 @@
 #include <iostream>
-#include "Lexer.hpp"
+#include <fstream>
+#include <sstream>
+#include <filesystem>
+#include <memory>
+
+#include "AST.hpp"
+#include "Parser.hpp"
 
 int main()
 {
-    Lexer lexer;
+    Parser parser;
+    std::ifstream file("code/main.dn");
 
-    std::vector<Lexer::TOKEN> test = lexer.Tokenize("4 + 1");
 
-    for(int i = 0; i < test.size(); i++)
-    {
-        std::cout << test[i].value << std::endl;
-        
-        if(test[i].tokenType == Lexer::Number)
-        {
-            std::cout << "Number" << std::endl;
-        }else if(test[i].tokenType == Lexer::BinaryOperator){
-            std::cout << "Binary Operator" << std::endl;
-        }
+    if (!file.is_open()) {
+        std::cerr << "Error: Could not open file.\n";
+        return 1;
     }
+    
+    std::ostringstream buffer;
+    buffer << file.rdbuf();
+    
+    std::string sorceCode = buffer.str();
+    std::unique_ptr<AST::Program> test = parser.ProduceAST(sorceCode);
+
+    AST::Debug(*test);
 
     return 0;
 }

@@ -22,6 +22,8 @@ bool Lexer::IsAlphabet(const char c) { return tolower(c) != toupper(c); }
 
 bool Lexer::IsNumber(const char c) { return '0' <= c && c <= '9'; }
 
+bool Lexer::IsSkippable(const char c) { return c == ' ' || c == '\n'; }
+
 vector<Lexer::TOKEN> Lexer::Tokenize(const string& sourceCode)
 {
     vector<Lexer::TOKEN> tokens;
@@ -29,7 +31,6 @@ vector<Lexer::TOKEN> Lexer::Tokenize(const string& sourceCode)
     
     for(int i = 0; i < src.size(); i++)
     {
-        
         switch(src[i])
         {
             case '(':
@@ -53,27 +54,41 @@ vector<Lexer::TOKEN> Lexer::Tokenize(const string& sourceCode)
             }
             default:
                 if(IsNumber(src[i])) {
+
                     string number;
-                    while(i < src.size() && IsNumber(src[i]))
+                    number = src[i];
+                    while(i + 1 < src.size() && IsNumber(src[i + 1]))
                     {
-                        number += src[i];
+                        number += src[i + 1];
                         i++;
                     }
                     
                     tokens.push_back({number, Lexer::Number});
                 }else if(IsAlphabet(src[i])) {
+
                     string word;
-                    while(i < src.size() && IsAlphabet(src[i]))
+                    word = src[i];
+                    while(i + 1 < src.size() && IsAlphabet(src[i + 1]))
                     {
-                        word += src[i];
+                        word += src[i + 1];
                         i++;
                     }
 
-                    tokens.push_back({word, Lexer::Identifier});
+                    if(Lexer::KEYWORDS.find(word) != Lexer::KEYWORDS.end())
+                    {
+                        tokens.push_back({word, KEYWORDS[word]});
+                    }else{
+                        tokens.push_back({word, Lexer::Identifier});
+                    }
+                }else if(!IsSkippable(src[i])) {
+                    cerr << "unrecognised characted found in source at " + to_string(i) << endl;
+                    exit(0);
                 }
                 break;
         }
     }
+
+    tokens.push_back({"EndOfFile", Lexer::Eof});
 
     return tokens;
 }

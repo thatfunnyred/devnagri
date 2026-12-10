@@ -1,5 +1,6 @@
 #pragma once
 #include <vector>
+#include <unordered_map>
 
 class Lexer
 {
@@ -11,7 +12,8 @@ class Lexer
             OpenParen,
             CloseParen,
             BinaryOperator,
-            Let
+            Let,
+            Eof
         };
 
         struct TOKEN {
@@ -19,8 +21,15 @@ class Lexer
             TOKEN_TYPE tokenType;
         };
 
+        std::vector<TOKEN> Tokenize(const std::string& sourceCode);
+
+    private:
+        std::unordered_map<std::string, TOKEN_TYPE> KEYWORDS = {
+            {"LET", Let}
+        };
+        
         std::vector<char> SplitString(const std::string& sourceCode);
         bool IsAlphabet(const char c);
         bool IsNumber(const char c);
-        std::vector<TOKEN> Tokenize(const std::string& sourceCode);
+        bool IsSkippable(const char c);
 };
