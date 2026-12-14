@@ -30,7 +30,7 @@ void AST::Debug(Statement& node, int depth)
             break;
         }
 
-        case Iden:
+        case Ident:
         {
             const auto& identifier = static_cast<const Identifier&>(node);
 

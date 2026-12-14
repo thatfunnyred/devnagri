@@ -9,7 +9,7 @@ class AST
         enum NodeType {
             Progr,
             NumLiteral,
-            Iden,
+            Ident,
             BinaryExpr
         };
 
@@ -32,7 +32,7 @@ class AST
         };
 
         struct Identifier : Expression {
-            NodeType GetType() override { return Iden; }
+            NodeType GetType() override { return Ident; }
             std::string symbol;
         };
 

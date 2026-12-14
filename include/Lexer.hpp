@@ -13,6 +13,7 @@ class Lexer
             CloseParen,
             BinaryOperator,
             Let,
+            Null,
             Eof
         };
 
@@ -25,7 +26,7 @@ class Lexer
 
     private:
         std::unordered_map<std::string, TOKEN_TYPE> KEYWORDS = {
-            {"LET", Let}
+            {"LET", Let},
         };
         
         std::vector<char> SplitString(const std::string& sourceCode);

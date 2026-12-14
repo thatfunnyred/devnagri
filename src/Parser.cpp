@@ -43,7 +43,7 @@ unique_ptr<AST::Program> Parser::ProduceAST(const string& sourceCode)
     Lexer lexer;
     tokens = lexer.Tokenize(sourceCode);
 
-    unique_ptr<AST::Program> program = make_unique<AST::Program>();;
+    unique_ptr<AST::Program> program = make_unique<AST::Program>();
 
     while(NotEof())
     {
@@ -89,7 +89,7 @@ unique_ptr<AST::Expression> Parser::ParseMultiplicativeExpression()
 {
     unique_ptr<AST::Expression> left = ParsePrimaryExpression();
 
-    while(at().value == "*" || at().value == "/")
+    while(at().value == "*" || at().value == "/" || at().value == "%")
     {
         const string oper = eat().value;
         unique_ptr<AST::Expression> right = ParsePrimaryExpression();

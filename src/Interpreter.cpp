@@ -1,0 +1,117 @@
+#include <iostream>
+#include <memory>
+
+#include "Interpreter.hpp"
+#include "Values.hpp"
+#include "AST.hpp"
+
+using namespace std;
+
+unique_ptr<Values::RuntimeVal> Interpreter::EvaluateProgram(AST::Program* program, Environment* env)
+{
+    unique_ptr<Values::RuntimeVal> lastEval = make_unique<Values::NullVal>();
+
+    for(int i = 0; i < program->body.size(); i++)
+    {
+        lastEval = Evaluate(program->body[i].get(), env);
+    }
+
+    return lastEval;
+}
+
+unique_ptr<Values::RuntimeVal> Interpreter::EvaluateBinaryExpression(AST::BinaryExpression* binaryExpr, Environment* env)
+{
+    const unique_ptr<Values::RuntimeVal> lhs = Evaluate(binaryExpr->left.get(), env);
+    const unique_ptr<Values::RuntimeVal> rhs = Evaluate(binaryExpr->right.get(), env);
+
+    if(lhs->GetType() == Values::NumberValue && rhs->GetType() == Values::NumberValue)
+    {
+        auto* numLHS = static_cast<Values::NumberVal*>(lhs.get());
+        auto* numRHS = static_cast<Values::NumberVal*>(rhs.get());
+        string oper = binaryExpr->oper;
+
+        return EvaluateNumericBinaryExpression(numLHS, numRHS, oper);
+    }
+
+    return Values::MAKE_NULL();
+}
+
+unique_ptr<Values::RuntimeVal> Interpreter::EvaluateNumericBinaryExpression(Values::NumberVal* lhs, Values::NumberVal* rhs, string oper)
+{
+    unique_ptr<Values::NumberVal> numVal = make_unique<Values::NumberVal>();
+
+    switch(oper[0])
+    {
+        case '+':
+        {
+            numVal->value = lhs->value + rhs->value;
+            break;
+        }
+        case '-':
+        {
+            numVal->value = lhs->value - rhs->value;
+            break;
+        }
+        case '*':
+        {
+            numVal->value = lhs->value * rhs->value;
+            break;
+        }
+        case '/':
+        {
+            numVal->value = lhs->value / rhs->value;
+            break;
+        }
+        case '%':
+        {
+            numVal->value = lhs->value % rhs->value;
+            break;
+        }
+    }
+
+    return numVal;
+}
+
+unique_ptr<Values::RuntimeVal> Interpreter::EvaluateIdentifier(string varName, Environment* env)
+{
+    Values::RuntimeVal* value = env->LookupVar(varName);
+
+    return value->Clone();
+}
+
+unique_ptr<Values::RuntimeVal> Interpreter::Evaluate(AST::Statement* astNode, Environment* env)
+{
+    switch(astNode->GetType())
+    {
+        case AST::NumLiteral:
+        {
+            auto* numNode = static_cast<AST::NumericLiteral*>(astNode);
+            
+            unique_ptr<Values::NumberVal> numVal = make_unique<Values::NumberVal>();
+            numVal->value = numNode->value;
+            return numVal;
+        }
+        
+        case AST::Ident:
+        {
+            auto* identNode = static_cast<AST::Identifier*>(astNode);
+            return EvaluateIdentifier(identNode->symbol, env);
+        }
+
+        case AST::BinaryExpr:
+        {
+            auto* binaryNode = static_cast<AST::BinaryExpression*>(astNode);
+            return EvaluateBinaryExpression(binaryNode, env);
+        }
+
+        case AST::Progr:
+        {
+            auto* programNode = static_cast<AST::Program*>(astNode);
+            return EvaluateProgram(programNode, env);
+        }
+
+        default:
+            cerr << "This AST Node has not yet been setup for parsing.";
+            exit(0); 
+    }
+}

@@ -1,0 +1,23 @@
+#pragma once
+#include "Values.hpp"
+
+#include <unordered_map>
+#include <optional>
+#include <memory>
+
+using namespace std;
+
+class Environment
+{
+    private:
+        Environment* parent;
+        unordered_map<string, unique_ptr<Values::RuntimeVal>> variables;
+
+    public:
+        Environment() : parent() {}
+
+        unique_ptr<Values::RuntimeVal> DeclareVar(string varName, unique_ptr<Values::RuntimeVal> value);
+        unique_ptr<Values::RuntimeVal> AssignVar(string varName, unique_ptr<Values::RuntimeVal> value);
+        Values::RuntimeVal* LookupVar(string varName);
+        Environment* Resolve(string varName);
+};
