@@ -1,0 +1,25 @@
+{
+  "name": "dn",
+  "displayName": "Devnagri",
+  "description": "An interpreted programming language made with c++",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.150.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [{
+      "id": "dn",
+      "aliases": ["Devnagri", "dn"],
+      "extensions": [".dn"],
+      "configuration": "./language-configuration.json"
+    }],
+    "grammars": [{
+      "language": "dn",
+      "scopeName": "source.dn",
+      "path": "./syntaxes/dn.tmLanguage.json"
+    }]
+  }
+}

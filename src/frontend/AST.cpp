@@ -1,5 +1,5 @@
 #include <iostream>
-#include "AST.hpp"
+#include "frontend/AST.hpp"
 
 void AST::Debug(Statement& node, int depth)
 {
@@ -26,6 +26,22 @@ void AST::Debug(Statement& node, int depth)
             const auto& num = static_cast<const NumericLiteral&>(node);
 
             std::cout << indent << "NumericLiteral: " << num.value << '\n';
+
+            break;
+        }
+
+        case VarDeclar:
+        {
+            const auto& var = static_cast<const VarDeclaration&>(node);
+
+            std::cout << indent << "VarDeclaration: " << '\n';
+
+            std::string indent((depth + 1) * 4, ' ');
+            
+            std::cout << indent << "Identifier: " << var.identifier << '\n';
+            std::cout << indent << "Value: " << '\n';
+
+            Debug(*var.value.value(), depth + 2);
 
             break;
         }

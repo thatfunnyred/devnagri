@@ -1,5 +1,5 @@
 #include <iostream>
-#include "Lexer.hpp"
+#include "frontend/Lexer.hpp"
 #include <vector>
 #include <cctype>
 #include <string_view>
@@ -42,6 +42,9 @@ vector<Lexer::TOKEN> Lexer::Tokenize(const string& sourceCode)
             case '=':
                 tokens.push_back({ "=", Lexer::Equals });
                 break;
+            case ';':
+                tokens.push_back({ ";", Lexer::SemiColon });
+                break;
             case '+':
             case '-':
             case '*':
@@ -76,7 +79,15 @@ vector<Lexer::TOKEN> Lexer::Tokenize(const string& sourceCode)
 
                     if(Lexer::KEYWORDS.find(word) != Lexer::KEYWORDS.end())
                     {
-                        tokens.push_back({word, KEYWORDS[word]});
+                        if(word == "ADD")
+                        {
+                            tokens.push_back({ "+", Lexer::BinaryOperator });
+                        }else if(word == "SUBTRACT")
+                        {
+                            tokens.push_back({ "-", Lexer::BinaryOperator });
+                        }else{
+                            tokens.push_back({word, KEYWORDS[word]});
+                        }
                     }else{
                         tokens.push_back({word, Lexer::Identifier});
                     }

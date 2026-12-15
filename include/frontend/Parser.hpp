@@ -1,6 +1,6 @@
 #pragma once
 #include <vector>
-#include "Lexer.hpp"
+#include "frontend/Lexer.hpp"
 #include "AST.hpp"
 
 #include <memory>
@@ -12,6 +12,7 @@ class Parser {
         bool NotEof();
         std::unique_ptr<AST::Statement> ParseStatement();
         std::unique_ptr<AST::Expression> ParseExpression();
+        std::unique_ptr<AST::VarDeclaration> ParseVarDeclaration();
         std::unique_ptr<AST::Expression> ParsePrimaryExpression();
         std::unique_ptr<AST::Expression> ParseAdditiveExpression();
         std::unique_ptr<AST::Expression> ParseMultiplicativeExpression();

@@ -1,8 +1,8 @@
 #pragma once 
-#include "Values.hpp"
-#include "Environment.hpp"
+#include "runtime/Values.hpp"
+#include "runtime/Environment.hpp"
 
-#include "AST.hpp"
+#include "frontend/AST.hpp"
 #include <memory>
 
 class Interpreter {
@@ -10,6 +10,7 @@ class Interpreter {
         std::unique_ptr<Values::RuntimeVal> EvaluateProgram(AST::Program* program, Environment* env);
         std::unique_ptr<Values::RuntimeVal> EvaluateBinaryExpression(AST::BinaryExpression* binaryExpr, Environment* env);
         std::unique_ptr<Values::RuntimeVal> EvaluateIdentifier(string varName, Environment* env);
+        std::unique_ptr<Values::RuntimeVal> EvaluateVarDeclaration(AST::VarDeclaration* varDec, Environment* env);
         std::unique_ptr<Values::RuntimeVal> EvaluateNumericBinaryExpression(Values::NumberVal* lhs, Values::NumberVal* rhs, std::string oper);
 
     public:

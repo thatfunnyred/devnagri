@@ -1,15 +1,15 @@
 #include <iostream>
 #include <memory>
 
-#include "Interpreter.hpp"
-#include "Values.hpp"
-#include "AST.hpp"
+#include "runtime/Interpreter.hpp"
+#include "runtime/Values.hpp"
+#include "frontend/AST.hpp"
 
 using namespace std;
 
 unique_ptr<Values::RuntimeVal> Interpreter::EvaluateProgram(AST::Program* program, Environment* env)
 {
-    unique_ptr<Values::RuntimeVal> lastEval = make_unique<Values::NullVal>();
+    unique_ptr<Values::RuntimeVal> lastEval = Values::MAKE_NULL();
 
     for(int i = 0; i < program->body.size(); i++)
     {
@@ -17,6 +17,14 @@ unique_ptr<Values::RuntimeVal> Interpreter::EvaluateProgram(AST::Program* progra
     }
 
     return lastEval;
+}
+
+unique_ptr<Values::RuntimeVal> Interpreter::EvaluateVarDeclaration(AST::VarDeclaration* varDec, Environment* env)
+{
+    // FIX AND ADD DEFAULT VALUES TO VARIABLES
+    auto value = varDec->value.has_value() ? Evaluate(varDec->value.value().get(), env) : Values::MAKE_NULL();
+
+    return env->DeclareVar(varDec->identifier, value->Clone());
 }
 
 unique_ptr<Values::RuntimeVal> Interpreter::EvaluateBinaryExpression(AST::BinaryExpression* binaryExpr, Environment* env)
@@ -87,9 +95,15 @@ unique_ptr<Values::RuntimeVal> Interpreter::Evaluate(AST::Statement* astNode, En
         {
             auto* numNode = static_cast<AST::NumericLiteral*>(astNode);
             
-            unique_ptr<Values::NumberVal> numVal = make_unique<Values::NumberVal>();
-            numVal->value = numNode->value;
+            unique_ptr<Values::NumberVal> numVal = Values::MAKE_NUMBER(numNode->value);
             return numVal;
+        }
+
+        case AST::VarDeclar:
+        {
+            auto* varDecNode = static_cast<AST::VarDeclaration*>(astNode);
+            
+            return EvaluateVarDeclaration(varDecNode, env);
         }
         
         case AST::Ident:

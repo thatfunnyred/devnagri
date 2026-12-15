@@ -1,0 +1,43 @@
+{
+	"$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+	"name": "Devnagri",
+	"patterns": [
+		{
+			"include": "#keywords"
+		},
+		{
+			"include": "#numbers"
+		},
+		{
+			"include": "#strings"
+		}
+	],
+	"repository": {
+		"keywords": {
+			"patterns": [{
+				"name": "keyword.control.dn",
+				"match": "\\b(LET|CONST|IF|WHILE|FOR|RETURN)\\b"
+			}]
+		},
+		"numbers": {
+			"patterns": [
+				{
+				"name": "constant.numeric.dn",
+				"match": "\\b\\d+(\\.\\d+)?\\b"
+				}
+			]
+		},
+		"strings": {
+			"name": "string.quoted.double.dn",
+			"begin": "\"",
+			"end": "\"",
+			"patterns": [
+				{
+					"name": "constant.character.escape.dn",
+					"match": "\\\\."
+				}
+			]
+		}
+	},
+	"scopeName": "source.dn"
+}

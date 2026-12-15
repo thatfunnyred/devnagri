@@ -1,9 +1,9 @@
 #include <iostream>
 #include <memory>
 
-#include "Parser.hpp"
-#include "AST.hpp"
-#include "Lexer.hpp"
+#include "frontend/Parser.hpp"
+#include "frontend/AST.hpp"
+#include "frontend/Lexer.hpp"
 
 using namespace std;
 
@@ -56,8 +56,38 @@ unique_ptr<AST::Program> Parser::ProduceAST(const string& sourceCode)
 unique_ptr<AST::Statement> Parser::ParseStatement()
 {
     //skip for now;
-    
-    return ParseExpression();
+    switch(at().tokenType)
+    {
+        case Lexer::Let:
+        case Lexer::Const:
+            return ParseVarDeclaration();
+        default: 
+            return ParseExpression();
+    }
+}
+
+unique_ptr<AST::VarDeclaration> Parser::ParseVarDeclaration()
+{
+    bool isConstant = eat().tokenType == Lexer::Const;
+    string identifier = expect(Lexer::Identifier, "Expected an identifier after declaration key word, none found.").value;
+
+    unique_ptr<AST::VarDeclaration> varDec = make_unique<AST::VarDeclaration>();
+    varDec->identifier = identifier;  
+    varDec->isConstant = isConstant;
+
+    if(eat().tokenType != Lexer::Equals)
+    {
+        if(isConstant) 
+        {
+            cerr << "Cannot leave a constant variable undefined.";
+            exit(0);
+        }
+
+        return varDec;
+    }
+
+    varDec->value = ParseExpression();
+    return varDec;
 }
 
 unique_ptr<AST::Expression> Parser::ParseExpression()
@@ -107,9 +137,9 @@ unique_ptr<AST::Expression> Parser::ParseMultiplicativeExpression()
 
 unique_ptr<AST::Expression> Parser::ParsePrimaryExpression()
 {
-    const Lexer::TOKEN_TYPE tk = at().tokenType;
+    const Lexer::TOKEN tk = at();
 
-    switch(tk)
+    switch(tk.tokenType)
     {
         case Lexer::Identifier:
         {
@@ -131,7 +161,8 @@ unique_ptr<AST::Expression> Parser::ParsePrimaryExpression()
             return value;
         }
         default:
-            cerr << "unexpected token found in source during parsing!" << endl;
+            string value = tk.value;
+            cerr << "unexpected token found in source during parsing!" << value << endl;
             exit(0);
     }
 }

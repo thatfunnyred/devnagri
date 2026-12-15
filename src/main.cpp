@@ -4,10 +4,10 @@
 #include <filesystem>
 #include <memory>
 
-#include "AST.hpp"
-#include "Values.hpp"
-#include "Parser.hpp"
-#include "Interpreter.hpp"
+#include "frontend/AST.hpp"
+#include "runtime/Values.hpp"
+#include "frontend/Parser.hpp"
+#include "runtime/Interpreter.hpp"
 #include <memory>
 
 int main()
@@ -17,9 +17,9 @@ int main()
     Interpreter interpreter;
     std::ifstream file("code/main.dn");
 
-    env->DeclareVar("X", Values::MAKE_NUMBER(100));
-    env->DeclareVar("Y", Values::MAKE_NUMBER(200));
     env->DeclareVar("NULL", Values::MAKE_NULL());
+    env->DeclareVar("TRUE", Values::MAKE_BOOL(true));
+    env->DeclareVar("FALSE", Values::MAKE_BOOL(false));
 
     if (!file.is_open()) {
         std::cerr << "Error: Could not open file.\n";
@@ -42,6 +42,9 @@ int main()
     }else if(value->GetType() == Values::NullValue)
     {
         std::cout << "null" << std::endl;
+    }else if(value->GetType() == Values::BoolValue)
+    {
+        std::cout << "bool" << std::endl;
     }
 
     return 0;

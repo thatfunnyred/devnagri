@@ -2,6 +2,7 @@
 #include <vector>
 #include <string>
 #include <memory>
+#include <optional>
 
 class AST
 {
@@ -10,7 +11,8 @@ class AST
             Progr,
             NumLiteral,
             Ident,
-            BinaryExpr
+            BinaryExpr,
+            VarDeclar
         };
 
         struct Statement {
@@ -23,9 +25,17 @@ class AST
             
             std::vector<std::unique_ptr<Statement>> body;
         };
-
+        
         struct Expression : Statement {};
-
+        
+        struct VarDeclaration : Statement {
+            NodeType GetType() override { return VarDeclar; }
+            
+            bool isConstant;
+            std::string identifier;
+            std::optional<std::unique_ptr<Expression>> value;
+        };
+        
         struct NumericLiteral : Expression {
             NodeType GetType() override { return NumLiteral; }
             int value = 0;

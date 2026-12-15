@@ -8,7 +8,8 @@ class Values
     public:
         enum ValueType {
             NullValue,
-            NumberValue
+            NumberValue,
+            BoolValue
         };
 
         struct RuntimeVal {
@@ -29,7 +30,13 @@ class Values
             int value;
         };
 
-        std::unique_ptr<NullVal> static MAKE_NULL();
+        struct BoolVal : RuntimeVal {
+            ValueType GetType() override { return BoolValue; }
+            std::unique_ptr<RuntimeVal> Clone() override { return std::make_unique<BoolVal>(*this); };
+            bool value;
+        };
 
+        std::unique_ptr<NullVal> static MAKE_NULL();
         std::unique_ptr<NumberVal> static MAKE_NUMBER(int num);
+        std::unique_ptr<BoolVal> static MAKE_BOOL(bool value);
 };

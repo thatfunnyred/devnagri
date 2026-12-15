@@ -1,4 +1,4 @@
-#include "Environment.hpp"
+#include "runtime/Environment.hpp"
 
 #include <memory>
 #include <iostream>
@@ -8,7 +8,7 @@ using namespace std;
 
 unique_ptr<Values::RuntimeVal> Environment::DeclareVar(string varName, unique_ptr<Values::RuntimeVal> value)
 {
-    if(variables.find(varName) == variables.end())
+    if(variables.find(varName) != variables.end())
     {
         std::cerr << "Cannot redeclare a variable that has already been declared." << std::endl;
     }
