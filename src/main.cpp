@@ -17,9 +17,9 @@ int main()
     Interpreter interpreter;
     std::ifstream file("code/main.dn");
 
-    env->DeclareVar("NULL", Values::MAKE_NULL());
-    env->DeclareVar("TRUE", Values::MAKE_BOOL(true));
-    env->DeclareVar("FALSE", Values::MAKE_BOOL(false));
+    env->DeclareVar("NULL", Values::MAKE_NULL(), true);
+    env->DeclareVar("TRUE", Values::MAKE_BOOL(true), true);
+    env->DeclareVar("FALSE", Values::MAKE_BOOL(false), true);
 
     if (!file.is_open()) {
         std::cerr << "Error: Could not open file.\n";

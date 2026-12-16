@@ -24,7 +24,7 @@ unique_ptr<Values::RuntimeVal> Interpreter::EvaluateVarDeclaration(AST::VarDecla
     // FIX AND ADD DEFAULT VALUES TO VARIABLES
     auto value = varDec->value.has_value() ? Evaluate(varDec->value.value().get(), env) : Values::MAKE_NULL();
 
-    return env->DeclareVar(varDec->identifier, value->Clone());
+    return env->DeclareVar(varDec->identifier, value->Clone(), varDec->isConstant);
 }
 
 unique_ptr<Values::RuntimeVal> Interpreter::EvaluateBinaryExpression(AST::BinaryExpression* binaryExpr, Environment* env)
@@ -87,6 +87,19 @@ unique_ptr<Values::RuntimeVal> Interpreter::EvaluateIdentifier(string varName, E
     return value->Clone();
 }
 
+unique_ptr<Values::RuntimeVal> Interpreter::EvaluateAssignmentExpression(AST::AssignmentExpression* astNode, Environment* env)
+{
+    if(astNode->assigne->GetType() != AST::Ident)
+    {
+        cerr << "Assignment to expressions other than identifiers are not supported as of now." << endl;
+        exit(0);
+    }
+
+    auto* ident = static_cast<AST::Identifier*>(astNode->assigne.get());
+    auto* value = static_cast<AST::Expression*>(astNode->value.get());
+    return env->AssignVar(ident->symbol, Evaluate(value, env));
+}
+
 unique_ptr<Values::RuntimeVal> Interpreter::Evaluate(AST::Statement* astNode, Environment* env)
 {
     switch(astNode->GetType())
@@ -104,6 +117,13 @@ unique_ptr<Values::RuntimeVal> Interpreter::Evaluate(AST::Statement* astNode, En
             auto* varDecNode = static_cast<AST::VarDeclaration*>(astNode);
             
             return EvaluateVarDeclaration(varDecNode, env);
+        }
+
+        case AST::AssignmentExpr:
+        {
+            auto* assignmentExprNode = static_cast<AST::AssignmentExpression*>(astNode);
+            
+            return EvaluateAssignmentExpression(assignmentExprNode, env);
         }
         
         case AST::Ident:

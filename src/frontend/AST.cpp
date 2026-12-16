@@ -34,7 +34,7 @@ void AST::Debug(Statement& node, int depth)
         {
             const auto& var = static_cast<const VarDeclaration&>(node);
 
-            std::cout << indent << "VarDeclaration: " << '\n';
+            std::cout << indent << "Var Declaration: " << '\n';
 
             std::string indent((depth + 1) * 4, ' ');
             
@@ -42,6 +42,30 @@ void AST::Debug(Statement& node, int depth)
             std::cout << indent << "Value: " << '\n';
 
             Debug(*var.value.value(), depth + 2);
+
+            break;
+        }
+
+        case AssignmentExpr:
+        {
+            const auto& var = static_cast<const AssignmentExpression&>(node);
+
+            std::cout << indent << "Assignment Expression: " << '\n';
+
+            std::string indent((depth + 1) * 4, ' ');
+            
+            
+            if(var.assigne)
+            {
+                std::cout << indent << "Assigne: " << '\n';
+                Debug(*var.assigne, depth + 2);
+            }
+            
+            if(var.value)
+            {
+                std::cout << indent << "Value: " << '\n';
+                Debug(*var.value, depth + 2);
+            }
 
             break;
         }

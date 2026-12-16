@@ -1,19 +1,28 @@
 #include "runtime/Environment.hpp"
 
+#include <vector>
+#include <algorithm>
 #include <memory>
 #include <iostream>
 #include <unordered_map>
 
 using namespace std;
 
-unique_ptr<Values::RuntimeVal> Environment::DeclareVar(string varName, unique_ptr<Values::RuntimeVal> value)
+unique_ptr<Values::RuntimeVal> Environment::DeclareVar(string varName, unique_ptr<Values::RuntimeVal> value, bool isConstant)
 {
     if(variables.find(varName) != variables.end())
     {
-        std::cerr << "Cannot redeclare a variable that has already been declared." << std::endl;
+        cerr << "Cannot redeclare a variable that has already been declared." << endl;
+        exit(0);
     }
 
-    variables[varName] = move(value);
+    variables[varName] = value->Clone();
+
+    if(isConstant)
+    {
+        constants.push_back(varName);
+    }
+
     return value;
 }
 
@@ -21,7 +30,13 @@ unique_ptr<Values::RuntimeVal> Environment::AssignVar(string varName, unique_ptr
 {
     Environment* env = Resolve(varName);
     
-    env->variables[varName] = move(value);
+    if(find(env->constants.begin(), env->constants.end(), varName) != env->constants.end())
+    {
+        cerr << "Cannot assign a value to a constant variable." << endl;
+        exit(0);
+    }
+
+    env->variables[varName] = value->Clone();
     return value;
 }
 

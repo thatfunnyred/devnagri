@@ -12,6 +12,7 @@ class AST
             NumLiteral,
             Ident,
             BinaryExpr,
+            AssignmentExpr,
             VarDeclar
         };
 
@@ -39,6 +40,12 @@ class AST
         struct NumericLiteral : Expression {
             NodeType GetType() override { return NumLiteral; }
             int value = 0;
+        };
+
+        struct AssignmentExpression : Expression {
+            NodeType GetType() override { return AssignmentExpr; }
+            std::unique_ptr<Expression> assigne; 
+            std::unique_ptr<Expression> value; 
         };
 
         struct Identifier : Expression {

@@ -92,7 +92,26 @@ unique_ptr<AST::VarDeclaration> Parser::ParseVarDeclaration()
 
 unique_ptr<AST::Expression> Parser::ParseExpression()
 {
-    return ParseAdditiveExpression();
+    return ParseAssignmentExpression();
+}
+
+unique_ptr<AST::Expression> Parser::ParseAssignmentExpression()
+{
+    unique_ptr<AST::Expression> left = ParseAdditiveExpression();
+
+    if(at().tokenType == Lexer::Equals)
+    {
+        eat();
+        unique_ptr<AST::Expression> value = ParseAssignmentExpression();
+
+        unique_ptr<AST::AssignmentExpression> assignmentExpr = make_unique<AST::AssignmentExpression>();
+        assignmentExpr->assigne = move(left);
+        assignmentExpr->value = move(value);
+
+        return assignmentExpr;
+    }
+
+    return left;
 }
 
 unique_ptr<AST::Expression> Parser::ParseAdditiveExpression()

@@ -2,7 +2,7 @@
 #include "Values.hpp"
 
 #include <unordered_map>
-#include <optional>
+#include <vector>
 #include <memory>
 
 using namespace std;
@@ -12,11 +12,12 @@ class Environment
     private:
         Environment* parent;
         unordered_map<string, unique_ptr<Values::RuntimeVal>> variables;
+        vector<string> constants;
 
     public:
         Environment() : parent() {}
 
-        unique_ptr<Values::RuntimeVal> DeclareVar(string varName, unique_ptr<Values::RuntimeVal> value);
+        unique_ptr<Values::RuntimeVal> DeclareVar(string varName, unique_ptr<Values::RuntimeVal> value, bool isConstant);
         unique_ptr<Values::RuntimeVal> AssignVar(string varName, unique_ptr<Values::RuntimeVal> value);
         Values::RuntimeVal* LookupVar(string varName);
         Environment* Resolve(string varName);

@@ -1,4 +1,4 @@
 LET X = 100
-LET Y = 129
-
-X + 4 - Y
+LET Y = 102
+X = Y = 103
+X/Y
