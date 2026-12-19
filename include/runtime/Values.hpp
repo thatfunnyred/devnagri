@@ -1,5 +1,6 @@
 #pragma once
 #include <string>
+#include <unordered_map>
 
 #include <memory>
 
@@ -9,7 +10,8 @@ class Values
         enum ValueType {
             NullValue,
             NumberValue,
-            BoolValue
+            BoolValue,
+            ObjectValue
         };
 
         struct RuntimeVal {
@@ -34,6 +36,25 @@ class Values
             ValueType GetType() override { return BoolValue; }
             std::unique_ptr<RuntimeVal> Clone() override { return std::make_unique<BoolVal>(*this); };
             bool value;
+        };
+
+        struct ObjectVal : RuntimeVal {
+            ValueType GetType() override { return ObjectValue; }
+            std::unique_ptr<std::unordered_map<std::string, std::unique_ptr<RuntimeVal>>> properties;
+
+            std::unique_ptr<RuntimeVal> Clone() override {
+                auto cloned = std::make_unique<ObjectVal>();
+
+                cloned->properties = std::make_unique<std::unordered_map<std::string, std::unique_ptr<RuntimeVal>>>();
+
+                if (properties) {
+                    for (const auto& [key, value] : *properties) {
+                        cloned->properties->emplace(key, value->Clone());
+                    }
+                }
+
+                return cloned;
+            }
         };
 
         std::unique_ptr<NullVal> static MAKE_NULL();

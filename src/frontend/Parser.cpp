@@ -83,6 +83,8 @@ unique_ptr<AST::VarDeclaration> Parser::ParseVarDeclaration()
             exit(0);
         }
 
+        varDec->value = nullopt;
+
         return varDec;
     }
 
@@ -97,14 +99,14 @@ unique_ptr<AST::Expression> Parser::ParseExpression()
 
 unique_ptr<AST::Expression> Parser::ParseAssignmentExpression()
 {
-    unique_ptr<AST::Expression> left = ParseAdditiveExpression();
+    unique_ptr<AST::Expression> left = ParseObjectExpression();
 
     if(at().tokenType == Lexer::Equals)
     {
         eat();
         unique_ptr<AST::Expression> value = ParseAssignmentExpression();
 
-        unique_ptr<AST::AssignmentExpression> assignmentExpr = make_unique<AST::AssignmentExpression>();
+        auto assignmentExpr = make_unique<AST::AssignmentExpression>();
         assignmentExpr->assigne = move(left);
         assignmentExpr->value = move(value);
 
@@ -112,6 +114,59 @@ unique_ptr<AST::Expression> Parser::ParseAssignmentExpression()
     }
 
     return left;
+}
+
+unique_ptr<AST::Expression> Parser::ParseObjectExpression()
+{
+    // { Prop[] }
+    if(at().tokenType != Lexer::OpenBrace)
+    {
+        return ParseAdditiveExpression();
+    }
+
+    eat();
+    auto properties = make_unique<vector<unique_ptr<AST::Property>>>();
+
+    while(NotEof() && at().tokenType != Lexer::CloseBrace)
+    {
+        const string key = expect(Lexer::Identifier, "Expected token type identifier at Object Literal, expected identifier.").value;
+
+        unique_ptr<AST::Property> prop = make_unique<AST::Property>();
+        prop->key = key;
+
+        // { Prop, }, { Prop }
+        if(at().tokenType == Lexer::Comma)
+        {
+            // eat comma and advance
+            eat();
+            properties->push_back(move(prop));
+
+            continue;
+        }else if(at().tokenType == Lexer::CloseBrace)
+        {
+            properties->push_back(move(prop));
+
+            continue;
+        }
+
+        expect(Lexer::Colon, "Expected token type identifier at Object Literal, expected colon ':'.");
+        unique_ptr<AST::Expression> value = ParseExpression();
+
+        prop->value = move(value);
+        properties->push_back(move(prop));
+
+        if(at().tokenType != Lexer::CloseBrace)
+        {
+            expect(Lexer::Comma, "Expect token comma or closing brace, none found in object literal.");
+        }
+    }
+
+    expect(Lexer::CloseBrace, "Expected token closing brace at the end of the object literal, none found.");
+
+    unique_ptr<AST::ObjectLiteral> obj = make_unique<AST::ObjectLiteral>();
+    obj->properties = move(properties);
+
+    return obj;
 }
 
 unique_ptr<AST::Expression> Parser::ParseAdditiveExpression()

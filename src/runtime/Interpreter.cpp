@@ -27,6 +27,28 @@ unique_ptr<Values::RuntimeVal> Interpreter::EvaluateVarDeclaration(AST::VarDecla
     return env->DeclareVar(varDec->identifier, value->Clone(), varDec->isConstant);
 }
 
+unique_ptr<Values::RuntimeVal> Interpreter::EvaluateObjectExpression(AST::ObjectLiteral* objNode, Environment* env)
+{
+    auto properties = make_unique<unordered_map<string, unique_ptr<Values::RuntimeVal>>>();
+
+    for(int i = 0; i < objNode->properties->size(); i++)
+    {
+        auto& prop = *objNode->properties->at(i);
+        if(prop.value.has_value())
+        {
+            properties->insert_or_assign(prop.key, move(Evaluate(prop.value.value().get(), env)));
+
+            continue;
+        }
+
+        properties->insert_or_assign(prop.key, move(env->LookupVar(prop.key)));
+    }
+    
+    auto obj = make_unique<Values::ObjectVal>();
+    obj->properties = move(properties);
+    return obj;
+}
+
 unique_ptr<Values::RuntimeVal> Interpreter::EvaluateBinaryExpression(AST::BinaryExpression* binaryExpr, Environment* env)
 {
     const unique_ptr<Values::RuntimeVal> lhs = Evaluate(binaryExpr->left.get(), env);
@@ -82,9 +104,9 @@ unique_ptr<Values::RuntimeVal> Interpreter::EvaluateNumericBinaryExpression(Valu
 
 unique_ptr<Values::RuntimeVal> Interpreter::EvaluateIdentifier(string varName, Environment* env)
 {
-    Values::RuntimeVal* value = env->LookupVar(varName);
+    unique_ptr<Values::RuntimeVal> value = env->LookupVar(varName);
 
-    return value->Clone();
+    return value;
 }
 
 unique_ptr<Values::RuntimeVal> Interpreter::EvaluateAssignmentExpression(AST::AssignmentExpression* astNode, Environment* env)
@@ -124,6 +146,13 @@ unique_ptr<Values::RuntimeVal> Interpreter::Evaluate(AST::Statement* astNode, En
             auto* assignmentExprNode = static_cast<AST::AssignmentExpression*>(astNode);
             
             return EvaluateAssignmentExpression(assignmentExprNode, env);
+        }
+
+        case AST::ObjLiteral:
+        {
+            auto* objNode = static_cast<AST::ObjectLiteral*>(astNode);
+            
+            return EvaluateObjectExpression(objNode, env);
         }
         
         case AST::Ident:

@@ -4,6 +4,7 @@
 #include <unordered_map>
 #include <vector>
 #include <memory>
+#include <optional>
 
 using namespace std;
 
@@ -19,6 +20,6 @@ class Environment
 
         unique_ptr<Values::RuntimeVal> DeclareVar(string varName, unique_ptr<Values::RuntimeVal> value, bool isConstant);
         unique_ptr<Values::RuntimeVal> AssignVar(string varName, unique_ptr<Values::RuntimeVal> value);
-        Values::RuntimeVal* LookupVar(string varName);
-        Environment* Resolve(string varName);
+        unique_ptr<Values::RuntimeVal> LookupVar(string varName);
+        optional<Environment*> Resolve(string varName);
 };

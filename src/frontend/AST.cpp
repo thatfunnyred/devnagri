@@ -41,7 +41,13 @@ void AST::Debug(Statement& node, int depth)
             std::cout << indent << "Identifier: " << var.identifier << '\n';
             std::cout << indent << "Value: " << '\n';
 
-            Debug(*var.value.value(), depth + 2);
+            if(var.value.has_value())
+            {
+                Debug(*var.value.value(), depth + 2);
+            }else{
+                std::string indent((depth + 1) * 4, ' ');
+                std::cout << indent << "NULL" << '\n';
+            }
 
             break;
         }
@@ -65,6 +71,41 @@ void AST::Debug(Statement& node, int depth)
             {
                 std::cout << indent << "Value: " << '\n';
                 Debug(*var.value, depth + 2);
+            }
+
+            break;
+        }
+
+        case ObjLiteral:
+        {
+            const auto& obj = static_cast<const ObjectLiteral&>(node);
+
+            std::cout << indent << "Object Literal: " << '\n';
+
+            std::string indent((depth + 1) * 4, ' ');
+            
+            for(int i = 0; i < obj.properties->size(); i++)
+            {
+                Debug(*(*obj.properties)[i], depth + 1);
+            }
+
+            break;
+        }
+
+        case Prop:
+        {
+            const auto& prop = static_cast<const Property&>(node);
+
+            std::cout << indent << "Property: " << '\n';
+            
+            std::string indent((depth + 1) * 4, ' ');
+            
+            std::cout << indent << "Key: " << prop.key << '\n';
+            std::cout << indent << "Value: " << '\n';
+
+            if(prop.value.has_value())
+            {
+                Debug(*prop.value.value(), depth + 1);
             }
 
             break;

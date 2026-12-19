@@ -33,6 +33,18 @@ vector<Lexer::TOKEN> Lexer::Tokenize(const string& sourceCode)
     {
         switch(src[i])
         {
+            case ':':
+                tokens.push_back({ ":", Lexer::Colon });
+                break;
+            case ',':
+                tokens.push_back({ ",", Lexer::Comma });
+                break;
+            case '{':
+                tokens.push_back({ "{", Lexer::OpenBrace });
+                break;
+            case '}':
+                tokens.push_back({ "}", Lexer::CloseBrace });
+                break;
             case '(':
                 tokens.push_back({ "(", Lexer::OpenParen });
                 break;

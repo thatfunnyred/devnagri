@@ -10,6 +10,55 @@
 #include "runtime/Interpreter.hpp"
 #include <memory>
 
+void DebugObject(const Values::ObjectVal* obj, int indent = 0)
+{
+    if (!obj || !obj->properties) {
+        std::cout << "null";
+        return;
+    }
+
+    std::string padding(indent, ' ');
+
+    std::cout << "{\n";
+
+    for (const auto& [key, value] : *obj->properties)
+    {
+        std::cout << padding << "  \"" << key << "\": ";
+
+        switch (value->GetType())
+        {
+            case Values::NullValue:
+                std::cout << "null";
+                break;
+
+            case Values::NumberValue:
+            {
+                auto* num = static_cast<Values::NumberVal*>(value.get());
+                std::cout << num->value;
+                break;
+            }
+
+            case Values::BoolValue:
+            {
+                auto* boolean = static_cast<Values::BoolVal*>(value.get());
+                std::cout << (boolean->value ? "true" : "false");
+                break;
+            }
+
+            case Values::ObjectValue:
+            {
+                auto* nested = static_cast<Values::ObjectVal*>(value.get());
+                DebugObject(nested, indent + 2);
+                break;
+            }
+        }
+
+        std::cout << '\n';
+    }
+
+    std::cout << padding << "}";
+}
+
 int main()
 {
     Parser parser;
@@ -45,6 +94,10 @@ int main()
     }else if(value->GetType() == Values::BoolValue)
     {
         std::cout << "bool" << std::endl;
+    }else if(value->GetType() == Values::ObjectValue)
+    {
+        auto* objVal = static_cast<Values::ObjectVal*>(value.get());
+        DebugObject(objVal);
     }
 
     return 0;

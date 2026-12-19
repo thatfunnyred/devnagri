@@ -13,7 +13,9 @@ class AST
             Ident,
             BinaryExpr,
             AssignmentExpr,
-            VarDeclar
+            VarDeclar,
+            ObjLiteral,
+            Prop
         };
 
         struct Statement {
@@ -59,6 +61,17 @@ class AST
             std::unique_ptr<Expression> left;
             std::unique_ptr<Expression> right;
             std::string oper;
+        };
+        
+        struct Property : Expression {
+            NodeType GetType() override { return Prop; }
+            std::string key; 
+            std::optional<std::unique_ptr<Expression>> value; 
+        };
+
+        struct ObjectLiteral : Expression {
+            NodeType GetType() override { return ObjLiteral; }
+            std::unique_ptr<std::vector<std::unique_ptr<Property>>> properties;
         };
 
         static void Debug(Statement& node, int depth = 0);

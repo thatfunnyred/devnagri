@@ -28,26 +28,35 @@ unique_ptr<Values::RuntimeVal> Environment::DeclareVar(string varName, unique_pt
 
 unique_ptr<Values::RuntimeVal> Environment::AssignVar(string varName, unique_ptr<Values::RuntimeVal> value)
 {
-    Environment* env = Resolve(varName);
+    auto env = Resolve(varName);
+    if(!env.has_value())
+    {
+        cerr << "variable not defined in the current context." << endl;
+        exit(0);
+    }
     
-    if(find(env->constants.begin(), env->constants.end(), varName) != env->constants.end())
+    if(find(env.value()->constants.begin(), env.value()->constants.end(), varName) != env.value()->constants.end())
     {
         cerr << "Cannot assign a value to a constant variable." << endl;
         exit(0);
     }
 
-    env->variables[varName] = value->Clone();
+    env.value()->variables[varName] = value->Clone();
     return value;
 }
 
-Values::RuntimeVal* Environment::LookupVar(string varName) 
+unique_ptr<Values::RuntimeVal> Environment::LookupVar(string varName) 
 {
-    Environment* env = Resolve(varName);
+    auto env = Resolve(varName);
+    if(env.has_value())
+    {
+        return env.value()->variables[varName]->Clone();
+    }
     
-    return env->variables[varName].get();
+    return Values::MAKE_NULL();
 }
 
-Environment* Environment::Resolve(string varName) 
+optional<Environment*> Environment::Resolve(string varName) 
 {
     if(variables.find(varName) != variables.end())
     {
@@ -57,7 +66,8 @@ Environment* Environment::Resolve(string varName)
     if(!parent)
     {
         cerr << "The variable with identifier " << varName << " does not exist in the current context." << endl;
-        exit(0);
+        return nullopt;
+        // exit(0);
     }
 
     return parent->Resolve(varName);

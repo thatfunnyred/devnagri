@@ -19,6 +19,10 @@ class Lexer
             OpenParen,
             CloseParen,
             SemiColon,
+            Colon,
+            Comma,
+            OpenBrace,
+            CloseBrace,
             BinaryOperator,
 
             // definition for var
@@ -45,7 +49,7 @@ class Lexer
             {"LET", Let},
             {"CONST", Const},
             {"ADD", BinaryOperator},
-            {"SUBTRACT", BinaryOperator},
+            {"SUBTRACT", BinaryOperator}
         };
         
         // utility function for basic operations

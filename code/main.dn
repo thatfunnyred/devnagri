@@ -1,4 +1,1 @@
-LET X = 100
-LET Y = 102
-X = Y = 103
-X/Y
+LET X = {test: 1, something: TRUE, why}
