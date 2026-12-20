@@ -2,6 +2,8 @@
 #include <vector>
 #include <unordered_map>
 
+using namespace std;
+
 class Lexer
 {
     public:
@@ -14,7 +16,7 @@ class Lexer
             // var
             Identifier,
 
-            // opperands
+            // operands
             Equals,
             OpenParen,
             CloseParen,
@@ -23,7 +25,10 @@ class Lexer
             Comma,
             OpenBrace,
             CloseBrace,
+            OpenBracket,
+            CloseBracket,
             BinaryOperator,
+            Dot,
 
             // definition for var
             Let,
@@ -35,17 +40,17 @@ class Lexer
 
         // Token struct
         struct TOKEN {
-            std::string value;
+            string value;
             TOKEN_TYPE tokenType;
         };
 
         // tokenize function written at .cpp file
-        std::vector<TOKEN> Tokenize(const std::string& sourceCode);
+        std::vector<TOKEN> Tokenize(const string& sourceCode);
 
     private:
 
         // Store and allocate known keywords
-        std::unordered_map<std::string, TOKEN_TYPE> KEYWORDS = {
+        std::unordered_map<string, TOKEN_TYPE> KEYWORDS = {
             {"LET", Let},
             {"CONST", Const},
             {"ADD", BinaryOperator},
@@ -53,7 +58,7 @@ class Lexer
         };
         
         // utility function for basic operations
-        std::vector<char> SplitString(const std::string& sourceCode);
+        std::vector<char> SplitString(const string& sourceCode);
         bool IsAlphabet(const char c);
         bool IsNumber(const char c);
         bool IsSkippable(const char c);

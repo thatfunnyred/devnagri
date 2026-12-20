@@ -2,22 +2,29 @@
 
 #include <memory>
 
-std::unique_ptr<Values::NullVal> Values::MAKE_NULL()
+unique_ptr<Values::NullVal> Values::MAKE_NULL()
 {
-    std::unique_ptr<NullVal> nullVal = std::make_unique<Values::NullVal>();
+    unique_ptr<NullVal> nullVal = make_unique<Values::NullVal>();
     return nullVal;
 }
 
-std::unique_ptr<Values::NumberVal> Values::MAKE_NUMBER(int num)
+unique_ptr<Values::NumberVal> Values::MAKE_NUMBER(int num)
 {
-    std::unique_ptr<Values::NumberVal> numVal = std::make_unique<Values::NumberVal>();
+    unique_ptr<Values::NumberVal> numVal = make_unique<Values::NumberVal>();
     numVal->value = num;
     return numVal;
 }
 
-std::unique_ptr<Values::BoolVal> Values::MAKE_BOOL(bool value)
+unique_ptr<Values::BoolVal> Values::MAKE_BOOL(bool value)
 {
-    std::unique_ptr<Values::BoolVal> boolVal = std::make_unique<Values::BoolVal>();
+    unique_ptr<Values::BoolVal> boolVal = make_unique<Values::BoolVal>();
     boolVal->value = value;
     return boolVal;
+}
+
+unique_ptr<Values::NativeFnVal> Values::MAKE_NATIVE_FN(FunctionCall callback)
+{
+    auto nativeFnVal = make_unique<Values::NativeFnVal>();
+    nativeFnVal->call = callback;
+    return nativeFnVal;
 }

@@ -5,8 +5,6 @@
 #include "frontend/AST.hpp"
 #include "frontend/Lexer.hpp"
 
-using namespace std;
-
 Lexer::TOKEN Parser::at()
 {
     return tokens[0];
@@ -20,7 +18,7 @@ Lexer::TOKEN Parser::eat()
     return tk;
 }
 
-Lexer::TOKEN Parser::expect(Lexer::TOKEN_TYPE type, std::string error)
+Lexer::TOKEN Parser::expect(Lexer::TOKEN_TYPE type, string error)
 {
     Lexer::TOKEN tk = tokens[0];
     if(tk.tokenType == type)
@@ -191,12 +189,12 @@ unique_ptr<AST::Expression> Parser::ParseAdditiveExpression()
 
 unique_ptr<AST::Expression> Parser::ParseMultiplicativeExpression()
 {
-    unique_ptr<AST::Expression> left = ParsePrimaryExpression();
+    unique_ptr<AST::Expression> left = ParseCallMemberExpression();
 
     while(at().value == "*" || at().value == "/" || at().value == "%")
     {
         const string oper = eat().value;
-        unique_ptr<AST::Expression> right = ParsePrimaryExpression();
+        unique_ptr<AST::Expression> right = ParseCallMemberExpression();
 
         unique_ptr<AST::BinaryExpression> newLeft = make_unique<AST::BinaryExpression>();
         newLeft->left = move(left);
@@ -207,6 +205,94 @@ unique_ptr<AST::Expression> Parser::ParseMultiplicativeExpression()
     }
 
     return left;
+}
+
+unique_ptr<AST::Expression> Parser::ParseCallMemberExpression()
+{
+    unique_ptr<AST::Expression> member = ParseMemberExpression();
+    
+    if(at().tokenType == Lexer::OpenParen)
+    {
+        return ParseCallExpression(move(member));
+    }
+
+    return member;
+}
+
+unique_ptr<AST::Expression> Parser::ParseCallExpression(unique_ptr<AST::Expression> member)
+{
+    unique_ptr<AST::CallExpression> callExpr = make_unique<AST::CallExpression>();
+
+    callExpr->caller = move(member);
+    callExpr->args = ParseArgs();
+
+    if(at().tokenType == Lexer::OpenParen)
+    {
+        return ParseCallExpression(move(callExpr));
+    }
+
+    return callExpr;
+}
+
+unique_ptr<vector<unique_ptr<AST::Expression>>> Parser::ParseArgs()
+{
+    expect(Lexer::OpenParen, "unexpected token found during parsing, expected '(' after function call.");
+    
+    auto args = at().tokenType == Lexer::CloseParen ? make_unique<vector<unique_ptr<AST::Expression>>>() : ParseArgsList();
+    
+    expect(Lexer::CloseParen, "unexpected token found during parsing, expected ')' after arguement list.");
+
+    return args;
+}
+
+unique_ptr<vector<unique_ptr<AST::Expression>>> Parser::ParseArgsList()
+{
+    auto args = make_unique<vector<unique_ptr<AST::Expression>>>();
+    args->push_back(ParseAssignmentExpression());
+
+    while(NotEof() && at().tokenType == Lexer::Comma)
+    {
+        eat();
+
+        args->push_back(ParseAssignmentExpression());
+    }
+
+    return args;
+}
+
+unique_ptr<AST::Expression> Parser::ParseMemberExpression()
+{
+    auto object = ParsePrimaryExpression();
+
+    while(at().tokenType == Lexer::Dot || at().tokenType == Lexer::OpenBracket)
+    {
+        const Lexer::TOKEN opr = eat();
+        bool isComputed = opr.tokenType != Lexer::Dot;
+        unique_ptr<AST::Expression> property;
+
+        if(!isComputed)
+        {
+            property = ParsePrimaryExpression();
+
+            if(property->GetType() != AST::Ident)
+            {
+                cerr << "Cannot use dot operator without right hand sign being an identifier." << endl;
+                exit(0);
+            }
+        }else{
+            property = ParseExpression();
+            expect(Lexer::CloseBracket, "unexpected token found during parsing, expected ']' after member expression.");
+        }
+
+        unique_ptr<AST::MemberExpression> memberExpr = make_unique<AST::MemberExpression>();
+        memberExpr->object = move(object);
+        memberExpr->property = move(property);
+        memberExpr->computed = isComputed;
+
+        object = move(memberExpr);
+    }
+
+    return object;
 }
 
 unique_ptr<AST::Expression> Parser::ParsePrimaryExpression()

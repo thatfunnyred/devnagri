@@ -1,4 +1,5 @@
 #include "runtime/Environment.hpp"
+#include "runtime/Values.hpp"
 
 #include <vector>
 #include <algorithm>
@@ -6,7 +7,18 @@
 #include <iostream>
 #include <unordered_map>
 
-using namespace std;
+#include "runtime/native/functions/NativeFunctions.hpp"
+
+int Environment::createDefaultScope()
+{
+    DeclareVar("NULL", Values::MAKE_NULL(), true);
+    DeclareVar("TRUE", Values::MAKE_BOOL(true), true);
+    DeclareVar("FALSE", Values::MAKE_BOOL(false), true);
+    
+    DeclareVar("PRINT", Values::MAKE_NATIVE_FN(&NativeFunctions::print), true);
+
+    return 0;
+}
 
 unique_ptr<Values::RuntimeVal> Environment::DeclareVar(string varName, unique_ptr<Values::RuntimeVal> value, bool isConstant)
 {

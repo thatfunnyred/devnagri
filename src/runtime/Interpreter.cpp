@@ -1,11 +1,10 @@
 #include <iostream>
 #include <memory>
+#include <vector>
 
 #include "runtime/Interpreter.hpp"
 #include "runtime/Values.hpp"
 #include "frontend/AST.hpp"
-
-using namespace std;
 
 unique_ptr<Values::RuntimeVal> Interpreter::EvaluateProgram(AST::Program* program, Environment* env)
 {
@@ -122,6 +121,22 @@ unique_ptr<Values::RuntimeVal> Interpreter::EvaluateAssignmentExpression(AST::As
     return env->AssignVar(ident->symbol, Evaluate(value, env));
 }
 
+unique_ptr<Values::RuntimeVal> Interpreter::EvaluateCallExpression(AST::CallExpression* callExpr, Environment* env)
+{
+    auto args = make_unique<vector<unique_ptr<Values::RuntimeVal>>>();
+    for(int i = 0; i < callExpr->args->size(); i++)
+    {
+        args->push_back(Evaluate(callExpr->args->at(i).get(), env));
+    }
+
+    auto expr = Evaluate(callExpr->caller.get(), env);
+    auto* fnNode = static_cast<Values::NativeFnVal*>(expr.get());
+    
+    unique_ptr<Values::RuntimeVal> results = fnNode->call(move(args), env); 
+
+    return results;
+}
+
 unique_ptr<Values::RuntimeVal> Interpreter::Evaluate(AST::Statement* astNode, Environment* env)
 {
     switch(astNode->GetType())
@@ -139,6 +154,13 @@ unique_ptr<Values::RuntimeVal> Interpreter::Evaluate(AST::Statement* astNode, En
             auto* varDecNode = static_cast<AST::VarDeclaration*>(astNode);
             
             return EvaluateVarDeclaration(varDecNode, env);
+        }
+
+        case AST::CallExpr:
+        {
+            auto* callExprNode = static_cast<AST::CallExpression*>(astNode);
+            
+            return EvaluateCallExpression(callExprNode, env);
         }
 
         case AST::AssignmentExpr:

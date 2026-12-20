@@ -1,1 +1,3 @@
-LET X = {test: 1, something: TRUE, why}
+LET X = {test: 1, something: TRUE, why: {somethingisgood: FALSE} }
+LET TEST = 123
+PRINT(TRUE, TEST, NULL)

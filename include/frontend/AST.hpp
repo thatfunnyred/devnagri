@@ -4,6 +4,8 @@
 #include <memory>
 #include <optional>
 
+using namespace std;
+
 class AST
 {
     public:
@@ -14,6 +16,8 @@ class AST
             BinaryExpr,
             AssignmentExpr,
             VarDeclar,
+            MemberExpr,
+            CallExpr,
             ObjLiteral,
             Prop
         };
@@ -26,7 +30,7 @@ class AST
         struct Program : Statement {
             NodeType GetType() override { return Progr; }
             
-            std::vector<std::unique_ptr<Statement>> body;
+            vector<unique_ptr<Statement>> body;
         };
         
         struct Expression : Statement {};
@@ -35,8 +39,8 @@ class AST
             NodeType GetType() override { return VarDeclar; }
             
             bool isConstant;
-            std::string identifier;
-            std::optional<std::unique_ptr<Expression>> value;
+            string identifier;
+            optional<unique_ptr<Expression>> value;
         };
         
         struct NumericLiteral : Expression {
@@ -46,32 +50,47 @@ class AST
 
         struct AssignmentExpression : Expression {
             NodeType GetType() override { return AssignmentExpr; }
-            std::unique_ptr<Expression> assigne; 
-            std::unique_ptr<Expression> value; 
+            unique_ptr<Expression> assigne; 
+            unique_ptr<Expression> value; 
         };
 
         struct Identifier : Expression {
             NodeType GetType() override { return Ident; }
-            std::string symbol;
+            string symbol;
         };
 
         struct BinaryExpression : Expression {
             NodeType GetType() override { return BinaryExpr; }
 
-            std::unique_ptr<Expression> left;
-            std::unique_ptr<Expression> right;
-            std::string oper;
+            unique_ptr<Expression> left;
+            unique_ptr<Expression> right;
+            string oper;
+        };
+
+        struct CallExpression : Expression {
+            NodeType GetType() override { return CallExpr; }
+
+            unique_ptr<Expression> caller;
+            unique_ptr<vector<unique_ptr<Expression>>> args;
+        };
+
+        struct MemberExpression : Expression {
+            NodeType GetType() override { return MemberExpr; }
+
+            unique_ptr<Expression> object;
+            unique_ptr<Expression> property;
+            bool computed;
         };
         
         struct Property : Expression {
             NodeType GetType() override { return Prop; }
-            std::string key; 
-            std::optional<std::unique_ptr<Expression>> value; 
+            string key; 
+            optional<unique_ptr<Expression>> value; 
         };
 
         struct ObjectLiteral : Expression {
             NodeType GetType() override { return ObjLiteral; }
-            std::unique_ptr<std::vector<std::unique_ptr<Property>>> properties;
+            unique_ptr<vector<unique_ptr<Property>>> properties;
         };
 
         static void Debug(Statement& node, int depth = 0);

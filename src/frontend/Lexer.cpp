@@ -4,9 +4,7 @@
 #include <cctype>
 #include <string_view>
 
-using namespace std;
-
-vector<char> Lexer::SplitString(const std::string& sourceCode)
+vector<char> Lexer::SplitString(const string& sourceCode)
 {
     vector<char> src;
 
@@ -39,11 +37,20 @@ vector<Lexer::TOKEN> Lexer::Tokenize(const string& sourceCode)
             case ',':
                 tokens.push_back({ ",", Lexer::Comma });
                 break;
+            case '.':
+                tokens.push_back({ ".", Lexer::Dot });
+                break;
             case '{':
                 tokens.push_back({ "{", Lexer::OpenBrace });
                 break;
             case '}':
                 tokens.push_back({ "}", Lexer::CloseBrace });
+                break;
+            case '[':
+                tokens.push_back({ "[", Lexer::OpenBracket });
+                break;
+            case ']':
+                tokens.push_back({ "]", Lexer::CloseBracket });
                 break;
             case '(':
                 tokens.push_back({ "(", Lexer::OpenParen });
@@ -62,7 +69,7 @@ vector<Lexer::TOKEN> Lexer::Tokenize(const string& sourceCode)
             case '*':
             case '/':
             {
-                std::string str(1, src[i]);
+                string str(1, src[i]);
 
                 tokens.push_back({ str, Lexer::BinaryOperator });
                 break;

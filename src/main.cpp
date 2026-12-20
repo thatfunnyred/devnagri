@@ -13,35 +13,35 @@
 void DebugObject(const Values::ObjectVal* obj, int indent = 0)
 {
     if (!obj || !obj->properties) {
-        std::cout << "null";
+        cout << "null";
         return;
     }
 
-    std::string padding(indent, ' ');
+    string padding(indent, ' ');
 
-    std::cout << "{\n";
+    cout << "{\n";
 
     for (const auto& [key, value] : *obj->properties)
     {
-        std::cout << padding << "  \"" << key << "\": ";
+        cout << padding << "  \"" << key << "\": ";
 
         switch (value->GetType())
         {
             case Values::NullValue:
-                std::cout << "null";
+                cout << "null";
                 break;
 
             case Values::NumberValue:
             {
                 auto* num = static_cast<Values::NumberVal*>(value.get());
-                std::cout << num->value;
+                cout << num->value;
                 break;
             }
 
             case Values::BoolValue:
             {
                 auto* boolean = static_cast<Values::BoolVal*>(value.get());
-                std::cout << (boolean->value ? "true" : "false");
+                cout << (boolean->value ? "true" : "false");
                 break;
             }
 
@@ -53,52 +53,33 @@ void DebugObject(const Values::ObjectVal* obj, int indent = 0)
             }
         }
 
-        std::cout << '\n';
+        cout << '\n';
     }
 
-    std::cout << padding << "}";
+    cout << padding << "}";
 }
 
 int main()
 {
     Parser parser;
-    std::unique_ptr<Environment> env = std::make_unique<Environment>();
+    unique_ptr<Environment> env = make_unique<Environment>();
     Interpreter interpreter;
-    std::ifstream file("code/main.dn");
-
-    env->DeclareVar("NULL", Values::MAKE_NULL(), true);
-    env->DeclareVar("TRUE", Values::MAKE_BOOL(true), true);
-    env->DeclareVar("FALSE", Values::MAKE_BOOL(false), true);
+    ifstream file("code/main.dn");
 
     if (!file.is_open()) {
-        std::cerr << "Error: Could not open file.\n";
+        cerr << "Error: Could not open file.\n";
         return 1;
     }
     
-    std::ostringstream buffer;
+    ostringstream buffer;
     buffer << file.rdbuf();
     
-    std::string sorceCode = buffer.str();
-    std::unique_ptr<AST::Program> test = parser.ProduceAST(sorceCode);
+    string sorceCode = buffer.str();
+    unique_ptr<AST::Program> test = parser.ProduceAST(sorceCode);
 
     AST::Debug(*test);
 
-    std::unique_ptr<Values::RuntimeVal> value = interpreter.Evaluate(test.get(), env.get());
-    if(value->GetType() == Values::NumberValue)
-    {
-        auto* numVal = static_cast<Values::NumberVal*>(value.get());
-        std::cout << numVal->value << std::endl;
-    }else if(value->GetType() == Values::NullValue)
-    {
-        std::cout << "null" << std::endl;
-    }else if(value->GetType() == Values::BoolValue)
-    {
-        std::cout << "bool" << std::endl;
-    }else if(value->GetType() == Values::ObjectValue)
-    {
-        auto* objVal = static_cast<Values::ObjectVal*>(value.get());
-        DebugObject(objVal);
-    }
+    unique_ptr<Values::RuntimeVal> value = interpreter.Evaluate(test.get(), env.get());
 
     return 0;
 }

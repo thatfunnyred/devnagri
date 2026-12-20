@@ -5,25 +5,32 @@
 
 #include <memory>
 
+using namespace std;
+
 class Parser {
     private:
-        std::vector<Lexer::TOKEN> tokens;
+        vector<Lexer::TOKEN> tokens;
 
         bool NotEof();
         Lexer::TOKEN at();
         Lexer::TOKEN eat();
-        Lexer::TOKEN expect(Lexer::TOKEN_TYPE type, std::string error);
+        Lexer::TOKEN expect(Lexer::TOKEN_TYPE type, string error);
         
-        std::unique_ptr<AST::Statement> ParseStatement();
-        std::unique_ptr<AST::Expression> ParseExpression();
-        std::unique_ptr<AST::Expression> ParseAssignmentExpression();
-        std::unique_ptr<AST::Expression> ParseObjectExpression();
-        std::unique_ptr<AST::VarDeclaration> ParseVarDeclaration();
-        std::unique_ptr<AST::Expression> ParsePrimaryExpression();
-        std::unique_ptr<AST::Expression> ParseAdditiveExpression();
-        std::unique_ptr<AST::Expression> ParseMultiplicativeExpression();
+        unique_ptr<AST::Statement> ParseStatement();
+        unique_ptr<AST::Expression> ParseExpression();
+        unique_ptr<AST::Expression> ParseAssignmentExpression();
+        unique_ptr<AST::Expression> ParseObjectExpression();
+        unique_ptr<AST::VarDeclaration> ParseVarDeclaration();
+        unique_ptr<AST::Expression> ParsePrimaryExpression();
+        unique_ptr<AST::Expression> ParseAdditiveExpression();
+        unique_ptr<AST::Expression> ParseMultiplicativeExpression();
+        unique_ptr<AST::Expression> ParseCallMemberExpression();
+        unique_ptr<AST::Expression> ParseCallExpression(unique_ptr<AST::Expression> member);
+        unique_ptr<AST::Expression> ParseMemberExpression();
+        unique_ptr<vector<unique_ptr<AST::Expression>>> ParseArgs();
+        unique_ptr<vector<unique_ptr<AST::Expression>>> ParseArgsList();
 
     public:
-        std::unique_ptr<AST::Program> ProduceAST(const std::string& sourceCode);
+        unique_ptr<AST::Program> ProduceAST(const string& sourceCode);
 
 };
