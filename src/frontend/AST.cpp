@@ -30,6 +30,33 @@ void AST::Debug(Statement& node, int depth)
             break;
         }
 
+        case FnDeclar:
+        {
+            const auto& fnDec = static_cast<const FnDeclaration&>(node);
+
+            cout << indent << "FunctionDeclaration: " << '\n';
+
+            string indent((depth + 1) * 4, ' ');
+            
+            cout << indent << "Name: " << fnDec.name << '\n';
+            
+            cout << indent << "Parameters: " << '\n';
+
+            for(const string& param : fnDec.parameters)
+            {
+                cout << indent + "    " << "Param: " << param << '\n';
+            }
+
+            cout << indent << "Body: " << '\n';
+
+            for(const auto& statement : *fnDec.body)
+            {
+                Debug(*statement, depth + 2);
+            }
+
+            break;
+        }
+
         case CallExpr:
         {
             const auto& callExpr = static_cast<const CallExpression&>(node);

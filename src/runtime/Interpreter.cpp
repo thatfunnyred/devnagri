@@ -26,6 +26,20 @@ unique_ptr<Values::RuntimeVal> Interpreter::EvaluateVarDeclaration(AST::VarDecla
     return env->DeclareVar(varDec->identifier, value->Clone(), varDec->isConstant);
 }
 
+unique_ptr<Values::RuntimeVal> Interpreter::EvaluateFnDeclaration(AST::FnDeclaration* fnDec, Environment* env)
+{
+    auto fn = make_unique<Values::FnVal>();
+
+    fn->name = fnDec->name;
+    fn->body = fnDec->CloneBody();
+    fn->parameters = fnDec->parameters;
+    fn->declarationEnv = env;
+
+    env->DeclareVar(fnDec->name, fn->Clone(), true);
+
+    return fn;
+}
+
 unique_ptr<Values::RuntimeVal> Interpreter::EvaluateObjectExpression(AST::ObjectLiteral* objNode, Environment* env)
 {
     auto properties = make_unique<unordered_map<string, unique_ptr<Values::RuntimeVal>>>();
@@ -130,11 +144,34 @@ unique_ptr<Values::RuntimeVal> Interpreter::EvaluateCallExpression(AST::CallExpr
     }
 
     auto expr = Evaluate(callExpr->caller.get(), env);
-    auto* fnNode = static_cast<Values::NativeFnVal*>(expr.get());
-    
-    unique_ptr<Values::RuntimeVal> results = fnNode->call(move(args), env); 
+    if(expr->GetType() == Values::NativeFnValue)
+    {
+        auto* nativeFnNode = static_cast<Values::NativeFnVal*>(expr.get());
+        unique_ptr<Values::RuntimeVal> results = nativeFnNode->call(move(args), env); 
+        return results;
+    }else if(expr->GetType() == Values::FnValue)
+    {
+        const auto* fnNode = static_cast<Values::FnVal*>(expr.get());
+        const auto fnScope = make_unique<Environment>(fnNode->declarationEnv);
+        
+        for(int i = 0; i < fnNode->parameters.size(); i++)
+        {
+            const string varName = fnNode->parameters[i];
+            fnScope->DeclareVar(varName, args->at(i)->Clone(), true);
+        }
 
-    return results;
+        unique_ptr<Values::RuntimeVal> result = Values::MAKE_NULL();
+        for(const auto& stmt : *fnNode->body)
+        {
+            result = move(Evaluate(stmt.get(), fnScope.get())); 
+        }
+
+        return result;
+    }
+    
+
+    cerr << "Cannot call a value that is not a function." << endl;
+    exit(0);
 }
 
 unique_ptr<Values::RuntimeVal> Interpreter::Evaluate(AST::Statement* astNode, Environment* env)
@@ -154,6 +191,13 @@ unique_ptr<Values::RuntimeVal> Interpreter::Evaluate(AST::Statement* astNode, En
             auto* varDecNode = static_cast<AST::VarDeclaration*>(astNode);
             
             return EvaluateVarDeclaration(varDecNode, env);
+        }
+
+        case AST::FnDeclar:
+        {
+            auto* fnDecNode = static_cast<AST::FnDeclaration*>(astNode);
+            
+            return EvaluateFnDeclaration(fnDecNode, env);
         }
 
         case AST::CallExpr:
@@ -196,7 +240,7 @@ unique_ptr<Values::RuntimeVal> Interpreter::Evaluate(AST::Statement* astNode, En
         }
 
         default:
-            cerr << "This AST Node has not yet been setup for parsing.";
+            cerr << "This AST Node has not yet been setup for interpretation.";
             exit(0); 
     }
 }

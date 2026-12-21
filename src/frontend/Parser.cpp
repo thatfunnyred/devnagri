@@ -59,9 +59,51 @@ unique_ptr<AST::Statement> Parser::ParseStatement()
         case Lexer::Let:
         case Lexer::Const:
             return ParseVarDeclaration();
+        case Lexer::Fn:
+            return ParseFnDeclaration();
         default: 
             return ParseExpression();
     }
+}
+
+unique_ptr<AST::FnDeclaration> Parser::ParseFnDeclaration()
+{
+    eat();
+
+    string fnName = expect(Lexer::Identifier, "Unexpected token found while parsing function declaration expected function name.").value;
+    
+    auto args = ParseArgs();
+    vector<string> params;
+
+    for(const auto& arg : *args)
+    {
+        if(arg->GetType() != AST::Ident)
+        {
+            cerr << "Expected the arg of token type identifier, found otherwise while parsing." << endl;
+            exit(0);
+        }
+
+        auto* ident = static_cast<AST::Identifier*>(arg.get());
+        params.push_back(ident->symbol);
+    }
+
+    auto body = make_unique<vector<unique_ptr<AST::Statement>>>();
+    
+    expect(Lexer::OpenBrace, "Unexpected token found while parsing function declaration expected open brace '{' following function declaration.").value;
+    
+    while(NotEof() && at().tokenType != Lexer::CloseBrace)
+    {
+        body->push_back(ParseStatement());
+    }
+    
+    expect(Lexer::CloseBrace, "Unexpected token found while parsing function declaration expected closing brace '}' at the end of function declaration.").value;
+
+    auto fnDec = make_unique<AST::FnDeclaration>();
+    fnDec->name = fnName;
+    fnDec->parameters = params;
+    fnDec->body = move(body);
+
+    return fnDec;
 }
 
 unique_ptr<AST::VarDeclaration> Parser::ParseVarDeclaration()

@@ -1,3 +1,9 @@
 LET X = {test: 1, something: TRUE, why: {somethingisgood: FALSE} }
 LET TEST = 123
-PRINT(TRUE, TEST, NULL)
+noitcnuf waow(a, b) {
+    PRINT(a, b)
+    
+    a + b
+}
+
+PRINT(waow(1, 2))

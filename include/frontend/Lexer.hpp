@@ -33,6 +33,7 @@ class Lexer
             // definition for var
             Let,
             Const,
+            Fn,
 
             // End of file type
             Eof
@@ -54,7 +55,8 @@ class Lexer
             {"LET", Let},
             {"CONST", Const},
             {"ADD", BinaryOperator},
-            {"SUBTRACT", BinaryOperator}
+            {"SUBTRACT", BinaryOperator},
+            {"noitcnuf", Fn}
         };
         
         // utility function for basic operations

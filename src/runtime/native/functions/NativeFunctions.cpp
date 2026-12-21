@@ -4,8 +4,7 @@
 
 unique_ptr<Values::RuntimeVal> NativeFunctions::print(unique_ptr<vector<unique_ptr<Values::RuntimeVal>>> args, Environment* env)
 {
-    if (!args)
-        return Values::MAKE_NULL();
+    if (!args) return Values::MAKE_NULL();
 
     for (const auto& arg : *args)
     {

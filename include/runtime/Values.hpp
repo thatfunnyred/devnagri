@@ -6,6 +6,8 @@
 
 #include <memory>
 
+#include "frontend/AST.hpp"
+
 using namespace std;
 
 class Environment;
@@ -18,7 +20,8 @@ class Values
             NumberValue,
             BoolValue,
             ObjectValue,
-            NativeFnValue
+            NativeFnValue,
+            FnValue
         };
 
         struct RuntimeVal {
@@ -29,19 +32,19 @@ class Values
 
         struct NullVal : RuntimeVal {
             ValueType GetType() override { return NullValue; }
-            unique_ptr<RuntimeVal> Clone() override { return make_unique<NullVal>(*this); };
+            unique_ptr<RuntimeVal> Clone() override { return make_unique<NullVal>(*this); }
             string value = "null";
         };
 
         struct NumberVal : RuntimeVal {
             ValueType GetType() override { return NumberValue; }
-            unique_ptr<RuntimeVal> Clone() override { return make_unique<NumberVal>(*this); };
+            unique_ptr<RuntimeVal> Clone() override { return make_unique<NumberVal>(*this); }
             int value;
         };
 
         struct BoolVal : RuntimeVal {
             ValueType GetType() override { return BoolValue; }
-            unique_ptr<RuntimeVal> Clone() override { return make_unique<BoolVal>(*this); };
+            unique_ptr<RuntimeVal> Clone() override { return make_unique<BoolVal>(*this); }
             bool value;
         };
 
@@ -50,17 +53,17 @@ class Values
             unique_ptr<unordered_map<string, unique_ptr<RuntimeVal>>> properties;
 
             unique_ptr<RuntimeVal> Clone() override {
-                auto cloned = make_unique<ObjectVal>();
+                auto objNode = make_unique<ObjectVal>();
 
-                cloned->properties = make_unique<unordered_map<string, unique_ptr<RuntimeVal>>>();
+                auto clonedProperties = make_unique<unordered_map<string, unique_ptr<RuntimeVal>>>();
 
-                if (properties) {
-                    for (const auto& [key, value] : *properties) {
-                        cloned->properties->emplace(key, value->Clone());
-                    }
+                for (const auto& [key, value] : *this->properties) {
+                    clonedProperties->emplace(key, value->Clone());
                 }
 
-                return cloned;
+                objNode->properties = move(clonedProperties);
+
+                return objNode;
             }
         };
 
@@ -68,10 +71,35 @@ class Values
 
         struct NativeFnVal : RuntimeVal {
             ValueType GetType() override { return NativeFnValue; }
-            
             unique_ptr<RuntimeVal> Clone() override { return make_unique<NativeFnVal>(*this); }
 
             FunctionCall call;
+        };
+
+        struct FnVal : RuntimeVal {
+            ValueType GetType() override { return FnValue; }
+            unique_ptr<RuntimeVal> Clone() override 
+            { 
+                auto fnNode = make_unique<FnVal>();
+                fnNode->name = this->name;
+                fnNode->parameters = this->parameters;
+                fnNode->declarationEnv = this->declarationEnv;
+
+                auto clonedBody = make_unique<vector<unique_ptr<AST::Statement>>>();
+                for(const auto& statement : *body)
+                {
+                    clonedBody->push_back(statement->Clone());
+                }
+
+                fnNode->body = move(clonedBody);
+
+                return fnNode;
+            }
+
+            string name;
+            vector<string> parameters;
+            Environment* declarationEnv;
+            unique_ptr<vector<unique_ptr<AST::Statement>>> body;
         };
 
         unique_ptr<NullVal> static MAKE_NULL();

@@ -62,7 +62,7 @@ void DebugObject(const Values::ObjectVal* obj, int indent = 0)
 int main()
 {
     Parser parser;
-    unique_ptr<Environment> env = make_unique<Environment>();
+    auto env = make_unique<Environment>();
     Interpreter interpreter;
     ifstream file("code/main.dn");
 

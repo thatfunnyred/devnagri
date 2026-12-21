@@ -15,6 +15,7 @@ class Interpreter {
         unique_ptr<Values::RuntimeVal> EvaluateObjectExpression(AST::ObjectLiteral* assignExpr, Environment* env);
         unique_ptr<Values::RuntimeVal> EvaluateIdentifier(string varName, Environment* env);
         unique_ptr<Values::RuntimeVal> EvaluateVarDeclaration(AST::VarDeclaration* varDec, Environment* env);
+        unique_ptr<Values::RuntimeVal> EvaluateFnDeclaration(AST::FnDeclaration* fnDec, Environment* env);
         unique_ptr<Values::RuntimeVal> EvaluateCallExpression(AST::CallExpression* callExpr, Environment* env);
         unique_ptr<Values::RuntimeVal> EvaluateNumericBinaryExpression(Values::NumberVal* lhs, Values::NumberVal* rhs, string oper);
 
