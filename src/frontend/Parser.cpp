@@ -72,6 +72,8 @@ unique_ptr<AST::FnDeclaration> Parser::ParseFnDeclaration()
 
     string fnName = expect(Lexer::Identifier, "Unexpected token found while parsing function declaration expected function name.").value;
     
+    cout << fnName << endl;
+
     auto args = ParseArgs();
     vector<string> params;
 
@@ -279,9 +281,12 @@ unique_ptr<AST::Expression> Parser::ParseCallExpression(unique_ptr<AST::Expressi
 unique_ptr<vector<unique_ptr<AST::Expression>>> Parser::ParseArgs()
 {
     expect(Lexer::OpenParen, "unexpected token found during parsing, expected '(' after function call.");
+
+    cout << "found open paren" << endl;
     
     auto args = at().tokenType == Lexer::CloseParen ? make_unique<vector<unique_ptr<AST::Expression>>>() : ParseArgsList();
     
+    cout << at().value << endl;
     expect(Lexer::CloseParen, "unexpected token found during parsing, expected ')' after arguement list.");
 
     return args;

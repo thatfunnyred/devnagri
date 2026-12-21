@@ -56,7 +56,7 @@ class Lexer
             {"CONST", Const},
             {"ADD", BinaryOperator},
             {"SUBTRACT", BinaryOperator},
-            {"noitcnuf", Fn}
+            {"FN", Fn}
         };
         
         // utility function for basic operations

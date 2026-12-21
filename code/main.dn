@@ -1,9 +1,10 @@
-LET X = {test: 1, something: TRUE, why: {somethingisgood: FALSE} }
-LET TEST = 123
-noitcnuf waow(a, b) {
-    PRINT(a, b)
-    
-    a + b
+CONST X = 90
+LET Y = 23
+
+FN add(num1, num2) {
+    num1 + num2
 }
 
-PRINT(waow(1, 2))
+CONST res = add(X, Y)
+
+PRINT(res)

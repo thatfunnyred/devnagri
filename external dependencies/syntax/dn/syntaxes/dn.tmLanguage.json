@@ -16,7 +16,7 @@
 		"keywords": {
 			"patterns": [{
 				"name": "keyword.control.dn",
-				"match": "\\b(LET|CONST|IF|WHILE|FOR|RETURN|ADD|SUBTRACT)\\b"
+				"match": "\\b(LET|CONST|IF|WHILE|FOR|RETURN|ADD|SUBTRACT|FN|PRINT|FALSE|TRUE|NULL)\\b"
 			}]
 		},
 		"numbers": {

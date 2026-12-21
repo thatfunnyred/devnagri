@@ -87,10 +87,10 @@ vector<Lexer::TOKEN> Lexer::Tokenize(const string& sourceCode)
                     
                     tokens.push_back({number, Lexer::Number});
                 }else if(IsAlphabet(src[i])) {
-
-                    string word;
+                    
+                    string word;    
                     word = src[i];
-                    while(i + 1 < src.size() && IsAlphabet(src[i + 1]))
+                    while(i + 1 < src.size() && (IsAlphabet(src[i + 1]) || IsNumber(src[i + 1])))
                     {
                         word += src[i + 1];
                         i++;
