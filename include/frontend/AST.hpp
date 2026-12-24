@@ -12,8 +12,10 @@ class AST
         enum NodeType {
             Progr,
             NumLiteral,
+            StrLiteral,
             Ident,
             BinaryExpr,
+            BinaryCompr,
             AssignmentExpr,
             VarDeclar,
             FnDeclar,
@@ -113,6 +115,13 @@ class AST
 
             int value = 0;
         };
+        
+        struct StringLiteral : Expression {
+            NodeType GetType() override { return StrLiteral; }
+            unique_ptr<Statement> Clone() override { return make_unique<StringLiteral>(*this); }
+
+            string value = "";
+        };
 
         struct AssignmentExpression : Expression {
             NodeType GetType() override { return AssignmentExpr; }
@@ -160,6 +169,28 @@ class AST
                 binaryExpr->right.reset(static_cast<Expression*>(rightStmt.release()));
             
                 return binaryExpr;
+            }  
+        };
+        
+        struct BinaryComparison : Expression {
+            NodeType GetType() override { return BinaryCompr; }
+            
+            unique_ptr<Expression> left;
+            unique_ptr<Expression> right;
+            string compr;
+
+            unique_ptr<Statement> Clone() override 
+            { 
+                auto binaryCompr = make_unique<BinaryComparison>();
+
+                auto leftStmt = this->left->Clone();
+                auto rightStmt = this->right->Clone();
+
+                binaryCompr->compr = this->compr;
+                binaryCompr->left.reset(static_cast<Expression*>(leftStmt.release()));
+                binaryCompr->right.reset(static_cast<Expression*>(rightStmt.release()));
+            
+                return binaryCompr;
             }  
         };
         

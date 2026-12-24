@@ -73,7 +73,7 @@ void AST::Debug(Statement& node, int depth)
 
             for(int i = 0; i < callExpr.args->size(); i++)
             {
-                Debug(*(*callExpr.args)[i], depth + 1);
+                Debug(*(*callExpr.args)[i], depth + 2);
             }
 
             break;
@@ -173,7 +173,7 @@ void AST::Debug(Statement& node, int depth)
 
             if(prop.value.has_value())
             {
-                Debug(*prop.value.value(), depth + 1);
+                Debug(*prop.value.value(), depth + 2);
             }
 
             break;
@@ -193,6 +193,25 @@ void AST::Debug(Statement& node, int depth)
             const auto& binary = static_cast<const BinaryExpression&>(node);
 
             cout << indent << "BinaryExpression: " << binary.oper << '\n';
+
+            if(binary.left)
+            {
+                Debug(*binary.left, depth + 1);
+            }
+
+            if(binary.right)
+            {
+                Debug(*binary.right, depth + 1);
+            }
+
+            break;
+        }
+
+        case BinaryCompr:
+        {
+            const auto& binary = static_cast<const BinaryComparison&>(node);
+
+            cout << indent << "BinaryComparison: " << binary.compr << '\n';
 
             if(binary.left)
             {

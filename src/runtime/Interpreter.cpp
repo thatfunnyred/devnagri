@@ -62,6 +62,63 @@ unique_ptr<Values::RuntimeVal> Interpreter::EvaluateObjectExpression(AST::Object
     return obj;
 }
 
+unique_ptr<Values::RuntimeVal> Interpreter::EvaluateBinaryComparison(AST::BinaryComparison* binaryCompr, Environment* env)
+{
+    const unique_ptr<Values::RuntimeVal> lhs = Evaluate(binaryCompr->left.get(), env);
+    const unique_ptr<Values::RuntimeVal> rhs = Evaluate(binaryCompr->right.get(), env);
+
+    auto boolVal = make_unique<Values::BoolVal>();
+
+    if(lhs->GetType() == Values::NumberValue && rhs->GetType() == Values::NumberValue)
+    {
+        auto* numLHS = static_cast<Values::NumberVal*>(lhs.get());
+        auto* numRHS = static_cast<Values::NumberVal*>(rhs.get());
+        string compr = binaryCompr->compr;
+
+        if(compr == "==")
+        {
+            boolVal->value = numLHS->value == numRHS->value;
+        }else if(compr == ">=")
+        {
+            boolVal->value = numLHS->value >= numRHS->value;
+        }else if(compr == "<=")
+        {
+            boolVal->value = numLHS->value <= numRHS->value;
+        }else if(compr == "!=")
+        {
+            boolVal->value = numLHS->value != numRHS->value;
+        }else if(compr == ">")
+        {
+            boolVal->value = numLHS->value > numRHS->value;
+        }else if(compr == "<")
+        {
+            boolVal->value = numLHS->value < numRHS->value;
+        }
+
+        return boolVal;
+    }else if(lhs->GetType() == Values::BoolValue && rhs->GetType() == Values::BoolValue)
+    {
+        auto* boolLHS = static_cast<Values::BoolVal*>(lhs.get());
+        auto* boolRHS = static_cast<Values::BoolVal*>(rhs.get());
+        string compr = binaryCompr->compr;
+
+        if(compr == "==")
+        {
+            boolVal->value = boolLHS->value == boolRHS->value;
+            
+            return boolVal;
+        }else if(compr == "!=")
+        {
+            boolVal->value = boolLHS->value != boolRHS->value;
+            
+            return boolVal;
+        }
+
+    }
+
+    return Values::MAKE_NULL();
+}
+
 unique_ptr<Values::RuntimeVal> Interpreter::EvaluateBinaryExpression(AST::BinaryExpression* binaryExpr, Environment* env)
 {
     const unique_ptr<Values::RuntimeVal> lhs = Evaluate(binaryExpr->left.get(), env);
@@ -174,6 +231,30 @@ unique_ptr<Values::RuntimeVal> Interpreter::EvaluateCallExpression(AST::CallExpr
     exit(0);
 }
 
+unique_ptr<Values::RuntimeVal> Interpreter::EvaluateMemberExpression(AST::MemberExpression* memberExpr, Environment* env)
+{
+    auto value = Evaluate(memberExpr->object.get(), env);
+
+    if(value->GetType() != Values::ObjectValue)
+    {
+        cerr << "Cannot access property of a non-object value" << endl;
+        exit(0);
+    }
+    
+    auto objVal = static_cast<Values::ObjectVal*>(value.get());
+    auto ident = static_cast<AST::Identifier*>(memberExpr->property.get());
+    
+    auto it = objVal->properties->find(ident->symbol);
+    
+    if(it == objVal->properties->end())
+    {
+        cerr << "No property found with the identifier " << ident->symbol << " in the given object." << endl;
+        exit(0);
+    }
+
+    return it->second->Clone();
+}
+
 unique_ptr<Values::RuntimeVal> Interpreter::Evaluate(AST::Statement* astNode, Environment* env)
 {
     switch(astNode->GetType())
@@ -184,6 +265,14 @@ unique_ptr<Values::RuntimeVal> Interpreter::Evaluate(AST::Statement* astNode, En
             
             unique_ptr<Values::NumberVal> numVal = Values::MAKE_NUMBER(numNode->value);
             return numVal;
+        }
+
+        case AST::StrLiteral:
+        {
+            auto* stringNode = static_cast<AST::StringLiteral*>(astNode);
+            
+            unique_ptr<Values::StringVal> stringVal = Values::MAKE_STRING(stringNode->value);
+            return stringVal;
         }
 
         case AST::VarDeclar:
@@ -205,6 +294,13 @@ unique_ptr<Values::RuntimeVal> Interpreter::Evaluate(AST::Statement* astNode, En
             auto* callExprNode = static_cast<AST::CallExpression*>(astNode);
             
             return EvaluateCallExpression(callExprNode, env);
+        }
+
+        case AST::MemberExpr:
+        {
+            auto* memberExprNode = static_cast<AST::MemberExpression*>(astNode);
+            
+            return EvaluateMemberExpression(memberExprNode, env);
         }
 
         case AST::AssignmentExpr:
@@ -231,6 +327,12 @@ unique_ptr<Values::RuntimeVal> Interpreter::Evaluate(AST::Statement* astNode, En
         {
             auto* binaryNode = static_cast<AST::BinaryExpression*>(astNode);
             return EvaluateBinaryExpression(binaryNode, env);
+        }
+
+        case AST::BinaryCompr:
+        {
+            auto* binaryNode = static_cast<AST::BinaryComparison*>(astNode);
+            return EvaluateBinaryComparison(binaryNode, env);
         }
 
         case AST::Progr:

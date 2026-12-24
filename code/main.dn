@@ -1,10 +1,7 @@
-CONST X = 90
-LET Y = 23
+LET Object = {name: "bob smith" }
+PRINT(Object.name)
 
-FN add(num1, num2) {
-    num1 + num2
-}
+LET SOMETHING = 1
+LET OTHERTHING = 2
 
-CONST res = add(X, Y)
-
-PRINT(res)
+PRINT(SOMETHING != OTHERTHING)

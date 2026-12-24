@@ -15,6 +15,13 @@ unique_ptr<Values::NumberVal> Values::MAKE_NUMBER(int num)
     return numVal;
 }
 
+unique_ptr<Values::StringVal> Values::MAKE_STRING(string str)
+{
+    unique_ptr<Values::StringVal> stringVal = make_unique<Values::StringVal>();
+    stringVal->value = str;
+    return stringVal;
+}
+
 unique_ptr<Values::BoolVal> Values::MAKE_BOOL(bool value)
 {
     unique_ptr<Values::BoolVal> boolVal = make_unique<Values::BoolVal>();

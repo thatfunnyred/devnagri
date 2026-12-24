@@ -40,6 +40,29 @@ vector<Lexer::TOKEN> Lexer::Tokenize(const string& sourceCode)
             case '.':
                 tokens.push_back({ ".", Lexer::Dot });
                 break;
+            case '"':
+            {
+                string value;
+                while(i + 1 < src.size() && src[i + 1] != '"')
+                {
+                    value += src[i + 1];
+                    i++;
+                }
+
+                if(i + 1 == src.size() && src[i] != '"')
+                {
+                    cerr << "expect string to be closed with quotes, none mentioned. The string was never closed." << endl;
+                    exit(0);
+                }
+
+                i++;
+
+                tokens.push_back({ value, Lexer::String });
+                break;
+            }
+            case '!':
+                tokens.push_back({ "!", Lexer::Exclamation });
+                break;
             case '{':
                 tokens.push_back({ "{", Lexer::OpenBrace });
                 break;
@@ -60,6 +83,12 @@ vector<Lexer::TOKEN> Lexer::Tokenize(const string& sourceCode)
                 break;
             case '=':
                 tokens.push_back({ "=", Lexer::Equals });
+                break;
+            case '<':
+                tokens.push_back({ "<", Lexer::LessThan });
+                break;
+            case '>':
+                tokens.push_back({ ">", Lexer::GreaterThan });
                 break;
             case ';':
                 tokens.push_back({ ";", Lexer::SemiColon });

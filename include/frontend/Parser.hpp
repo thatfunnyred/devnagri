@@ -13,6 +13,7 @@ class Parser {
 
         bool NotEof();
         Lexer::TOKEN at();
+        Lexer::TOKEN next();
         Lexer::TOKEN eat();
         Lexer::TOKEN expect(Lexer::TOKEN_TYPE type, string error);
         
@@ -28,8 +29,10 @@ class Parser {
         unique_ptr<AST::Expression> ParseCallMemberExpression();
         unique_ptr<AST::Expression> ParseCallExpression(unique_ptr<AST::Expression> member);
         unique_ptr<AST::Expression> ParseMemberExpression();
+        unique_ptr<AST::Expression> ParseStringLiteral();
         unique_ptr<vector<unique_ptr<AST::Expression>>> ParseArgs();
         unique_ptr<vector<unique_ptr<AST::Expression>>> ParseArgsList();
+        unique_ptr<AST::Expression> ParseBinaryComparison();
 
     public:
         unique_ptr<AST::Program> ProduceAST(const string& sourceCode);

@@ -10,6 +10,11 @@ Lexer::TOKEN Parser::at()
     return tokens[0];
 }
 
+Lexer::TOKEN Parser::next()
+{
+    return tokens.size() > 1 ? tokens[1] : tokens[0];
+}
+
 Lexer::TOKEN Parser::eat()
 {
     Lexer::TOKEN tk = tokens[0];
@@ -161,7 +166,7 @@ unique_ptr<AST::Expression> Parser::ParseObjectExpression()
     // { Prop[] }
     if(at().tokenType != Lexer::OpenBrace)
     {
-        return ParseAdditiveExpression();
+        return ParseBinaryComparison();
     }
 
     eat();
@@ -207,6 +212,83 @@ unique_ptr<AST::Expression> Parser::ParseObjectExpression()
     obj->properties = move(properties);
 
     return obj;
+}
+
+unique_ptr<AST::Expression> Parser::ParseBinaryComparison()
+{
+    unique_ptr<AST::Expression> left = ParseAdditiveExpression();
+
+    if(at().tokenType == Lexer::Equals && next().tokenType == Lexer::Equals)
+    {
+        eat();
+        eat();
+        const string compr = "==";
+
+        unique_ptr<AST::Expression> right = ParseAdditiveExpression();
+        
+        auto newLeft = make_unique<AST::BinaryComparison>();
+        newLeft->compr = compr;
+        newLeft->left = move(left);
+        newLeft->right = move(right);
+
+        left = move(newLeft);
+    }else if(at().tokenType == Lexer::GreaterThan && next().tokenType == Lexer::Equals)
+    {
+        eat();
+        eat();
+        const string compr = ">=";
+
+        unique_ptr<AST::Expression> right = ParseAdditiveExpression();
+        
+        auto newLeft = make_unique<AST::BinaryComparison>();
+        newLeft->compr = compr;
+        newLeft->left = move(left);
+        newLeft->right = move(right);
+
+        left = move(newLeft);
+    }else if(at().tokenType == Lexer::LessThan && next().tokenType == Lexer::Equals)
+    {
+        eat();
+        eat();
+        const string compr = "<=";
+
+        unique_ptr<AST::Expression> right = ParseAdditiveExpression();
+        
+        auto newLeft = make_unique<AST::BinaryComparison>();
+        newLeft->compr = compr;
+        newLeft->left = move(left);
+        newLeft->right = move(right);
+
+        left = move(newLeft);
+    }else if(at().tokenType == Lexer::Exclamation && next().tokenType == Lexer::Equals)
+    {
+        eat();
+        eat();
+        const string compr = "!=";
+
+        unique_ptr<AST::Expression> right = ParseAdditiveExpression();
+        
+        auto newLeft = make_unique<AST::BinaryComparison>();
+        newLeft->compr = compr;
+        newLeft->left = move(left);
+        newLeft->right = move(right);
+
+        left = move(newLeft);
+    }else if(at().tokenType == Lexer::GreaterThan || at().tokenType == Lexer::LessThan)
+    {
+        const string compr = eat().value;
+
+        unique_ptr<AST::Expression> right = ParseAdditiveExpression();
+        
+        auto newLeft = make_unique<AST::BinaryComparison>();
+        newLeft->compr = compr;
+        newLeft->left = move(left);
+        newLeft->right = move(right);
+
+        left = move(newLeft);
+    }
+
+    return left;
 }
 
 unique_ptr<AST::Expression> Parser::ParseAdditiveExpression()
@@ -264,15 +346,15 @@ unique_ptr<AST::Expression> Parser::ParseCallMemberExpression()
 unique_ptr<AST::Expression> Parser::ParseCallExpression(unique_ptr<AST::Expression> member)
 {
     unique_ptr<AST::CallExpression> callExpr = make_unique<AST::CallExpression>();
-
+    
     callExpr->caller = move(member);
     callExpr->args = ParseArgs();
-
+    
     if(at().tokenType == Lexer::OpenParen)
     {
         return ParseCallExpression(move(callExpr));
     }
-
+    
     return callExpr;
 }
 
@@ -283,7 +365,7 @@ unique_ptr<vector<unique_ptr<AST::Expression>>> Parser::ParseArgs()
     auto args = at().tokenType == Lexer::CloseParen ? make_unique<vector<unique_ptr<AST::Expression>>>() : ParseArgsList();
     
     expect(Lexer::CloseParen, "unexpected token found during parsing, expected ')' after arguement list.");
-
+    
     return args;
 }
 
@@ -291,11 +373,11 @@ unique_ptr<vector<unique_ptr<AST::Expression>>> Parser::ParseArgsList()
 {
     auto args = make_unique<vector<unique_ptr<AST::Expression>>>();
     args->push_back(ParseAssignmentExpression());
-
+    
     while(NotEof() && at().tokenType == Lexer::Comma)
     {
         eat();
-
+        
         args->push_back(ParseAssignmentExpression());
     }
 
@@ -305,17 +387,17 @@ unique_ptr<vector<unique_ptr<AST::Expression>>> Parser::ParseArgsList()
 unique_ptr<AST::Expression> Parser::ParseMemberExpression()
 {
     auto object = ParsePrimaryExpression();
-
+    
     while(at().tokenType == Lexer::Dot || at().tokenType == Lexer::OpenBracket)
     {
         const Lexer::TOKEN opr = eat();
         bool isComputed = opr.tokenType != Lexer::Dot;
         unique_ptr<AST::Expression> property;
-
+        
         if(!isComputed)
         {
             property = ParsePrimaryExpression();
-
+            
             if(property->GetType() != AST::Ident)
             {
                 cerr << "Cannot use dot operator without right hand sign being an identifier." << endl;
@@ -323,24 +405,25 @@ unique_ptr<AST::Expression> Parser::ParseMemberExpression()
             }
         }else{
             property = ParseExpression();
+            
             expect(Lexer::CloseBracket, "unexpected token found during parsing, expected ']' after member expression.");
         }
-
+        
         unique_ptr<AST::MemberExpression> memberExpr = make_unique<AST::MemberExpression>();
         memberExpr->object = move(object);
         memberExpr->property = move(property);
         memberExpr->computed = isComputed;
-
+        
         object = move(memberExpr);
     }
-
+    
     return object;
 }
 
 unique_ptr<AST::Expression> Parser::ParsePrimaryExpression()
 {
     const Lexer::TOKEN tk = at();
-
+    
     switch(tk.tokenType)
     {
         case Lexer::Identifier:
@@ -362,9 +445,16 @@ unique_ptr<AST::Expression> Parser::ParsePrimaryExpression()
             expect(Lexer::CloseParen, "Unexpected Token found in source code while parsing. Expected Closing Parethesis.");
             return value;
         }
+        case Lexer::String:
+        {
+            auto stringLit = make_unique<AST::StringLiteral>();
+            stringLit->value = eat().value;
+            
+            return stringLit;
+        }
         default:
             string value = tk.value;
-            cerr << "unexpected token found in source during parsing!" << value << endl;
+            cerr << "unexpected token found in source during parsing! token: " << value << endl;
             exit(0);
     }
 }

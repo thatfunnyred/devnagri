@@ -12,6 +12,7 @@ class Lexer
         enum TOKEN_TYPE {
             // Values
             Number,
+            String,
 
             // var
             Identifier,
@@ -29,6 +30,9 @@ class Lexer
             CloseBracket,
             BinaryOperator,
             Dot,
+            Exclamation,
+            GreaterThan,
+            LessThan,
 
             // definition for var
             Let,

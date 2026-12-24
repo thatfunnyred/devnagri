@@ -18,6 +18,10 @@ unique_ptr<Values::RuntimeVal> NativeFunctions::print(unique_ptr<vector<unique_p
                 cout << static_cast<Values::NumberVal*>(arg.get())->value;
                 break;
 
+            case Values::StringValue:
+                cout << static_cast<Values::StringVal*>(arg.get())->value;
+                break;
+
             case Values::BoolValue:
                 cout << (static_cast<Values::BoolVal*>(arg.get())->value ? "true" : "false");
                 break;

@@ -18,6 +18,7 @@ class Values
         enum ValueType {
             NullValue,
             NumberValue,
+            StringValue,
             BoolValue,
             ObjectValue,
             NativeFnValue,
@@ -40,6 +41,12 @@ class Values
             ValueType GetType() override { return NumberValue; }
             unique_ptr<RuntimeVal> Clone() override { return make_unique<NumberVal>(*this); }
             int value;
+        };
+
+        struct StringVal : RuntimeVal {
+            ValueType GetType() override { return StringValue; }
+            unique_ptr<RuntimeVal> Clone() override { return make_unique<StringVal>(*this); }
+            string value;
         };
 
         struct BoolVal : RuntimeVal {
@@ -104,6 +111,7 @@ class Values
 
         unique_ptr<NullVal> static MAKE_NULL();
         unique_ptr<NumberVal> static MAKE_NUMBER(int num);
+        unique_ptr<StringVal> static MAKE_STRING(string str);
         unique_ptr<BoolVal> static MAKE_BOOL(bool value);
         unique_ptr<NativeFnVal> static MAKE_NATIVE_FN(FunctionCall callback);
 };

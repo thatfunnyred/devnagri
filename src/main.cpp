@@ -28,7 +28,7 @@ int main()
     string sorceCode = buffer.str();
     unique_ptr<AST::Program> test = parser.ProduceAST(sorceCode);
 
-    // AST::Debug(*test);
+    AST::Debug(*test);
 
     unique_ptr<Values::RuntimeVal> value = interpreter.Evaluate(test.get(), env.get());
 
