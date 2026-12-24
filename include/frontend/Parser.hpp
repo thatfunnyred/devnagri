@@ -23,6 +23,7 @@ class Parser {
         unique_ptr<AST::Expression> ParseObjectExpression();
         unique_ptr<AST::VarDeclaration> ParseVarDeclaration();
         unique_ptr<AST::FnDeclaration> ParseFnDeclaration();
+        unique_ptr<AST::IfStatement> ParseIfStatement();
         unique_ptr<AST::Expression> ParsePrimaryExpression();
         unique_ptr<AST::Expression> ParseAdditiveExpression();
         unique_ptr<AST::Expression> ParseMultiplicativeExpression();

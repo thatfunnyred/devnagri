@@ -40,6 +40,42 @@ unique_ptr<Values::RuntimeVal> Interpreter::EvaluateFnDeclaration(AST::FnDeclara
     return fn;
 }
 
+unique_ptr<Values::RuntimeVal> Interpreter::EvaluateIfStatement(AST::IfStatement* ifStmt, Environment* env)
+{
+    unique_ptr<Values::RuntimeVal> value = Evaluate(ifStmt->stmt.get(), env);
+
+    if(value->GetType() != Values::BoolValue)
+    {
+        cerr << "The statement inside a if block should be of type boolean, unexpected statement given." << endl;
+        exit(0);
+    }
+
+    auto boolStmt = static_cast<Values::BoolVal*>(value.get());
+    if(boolStmt->value && ifStmt->bodyTRUE.has_value())
+    {
+        unique_ptr<Values::RuntimeVal> result = Values::MAKE_NULL();
+        const auto scopeTRUE = make_unique<Environment>(env);
+        for(const auto& stmt : *ifStmt->bodyTRUE.value())
+        {
+            result = move(Evaluate(stmt.get(), scopeTRUE.get())); 
+        }
+
+        return result;
+    }else if(!boolStmt->value && ifStmt->bodyFALSE.has_value())
+    {
+        unique_ptr<Values::RuntimeVal> result = Values::MAKE_NULL();
+        const auto scopeTRUE = make_unique<Environment>(env);
+        for(const auto& stmt : *ifStmt->bodyFALSE.value())
+        {
+            result = move(Evaluate(stmt.get(), scopeTRUE.get())); 
+        }
+
+        return result;
+    }
+
+    return Values::MAKE_NULL();
+}
+
 unique_ptr<Values::RuntimeVal> Interpreter::EvaluateObjectExpression(AST::ObjectLiteral* objNode, Environment* env)
 {
     auto properties = make_unique<unordered_map<string, unique_ptr<Values::RuntimeVal>>>();
@@ -204,8 +240,8 @@ unique_ptr<Values::RuntimeVal> Interpreter::EvaluateCallExpression(AST::CallExpr
     if(expr->GetType() == Values::NativeFnValue)
     {
         auto* nativeFnNode = static_cast<Values::NativeFnVal*>(expr.get());
-        unique_ptr<Values::RuntimeVal> results = nativeFnNode->call(move(args), env); 
-        return results;
+        unique_ptr<Values::RuntimeVal> result = nativeFnNode->call(move(args), env); 
+        return result;
     }else if(expr->GetType() == Values::FnValue)
     {
         const auto* fnNode = static_cast<Values::FnVal*>(expr.get());
@@ -287,6 +323,13 @@ unique_ptr<Values::RuntimeVal> Interpreter::Evaluate(AST::Statement* astNode, En
             auto* fnDecNode = static_cast<AST::FnDeclaration*>(astNode);
             
             return EvaluateFnDeclaration(fnDecNode, env);
+        }
+
+        case AST::IfStmt:
+        {
+            auto* ifStmtNode = static_cast<AST::IfStatement*>(astNode);
+            
+            return EvaluateIfStatement(ifStmtNode, env);
         }
 
         case AST::CallExpr:

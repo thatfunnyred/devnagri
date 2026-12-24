@@ -66,9 +66,66 @@ unique_ptr<AST::Statement> Parser::ParseStatement()
             return ParseVarDeclaration();
         case Lexer::Fn:
             return ParseFnDeclaration();
+        case Lexer::If:
+            return ParseIfStatement();
         default: 
             return ParseExpression();
     }
+}
+
+unique_ptr<AST::IfStatement> Parser::ParseIfStatement()
+{
+    eat();
+
+    expect(Lexer::OpenParen, "unexpected token found during parsing, expected '(' after IF statement.");
+
+    auto stmt = ParseExpression();
+
+    if(stmt->GetType() != AST::BinaryCompr)
+    {
+        cerr << "statement inside the IF statement should be of type binary comparison." << endl;
+        exit(0);
+    }
+    
+    auto ifStmt = make_unique<AST::IfStatement>();
+    ifStmt->stmt = move(stmt);
+
+    expect(Lexer::CloseParen, "unexpected token found while parsing, expected ')' at the end of IF statement.");
+
+    expect(Lexer::OpenBrace, "Unexpected token found while parsing if statement expected open brace '{' following if statement.").value;
+    
+    auto bodyTRUE = make_unique<vector<unique_ptr<AST::Statement>>>();
+    
+    while(NotEof() && at().tokenType != Lexer::CloseBrace)
+    {
+        bodyTRUE->push_back(ParseStatement());
+    }
+
+    expect(Lexer::CloseBrace, "Unexpected token found while parsing function declaration expected closing brace '}' at the end of if statement.").value;
+
+    ifStmt->bodyTRUE = move(bodyTRUE);
+
+    if(at().tokenType != Lexer::Else)
+    {
+        return ifStmt;
+    }
+
+    eat();
+    
+    expect(Lexer::OpenBrace, "Unexpected token found while parsing if statement expected open brace '{' following else statement.").value;
+    
+    auto bodyFALSE = make_unique<vector<unique_ptr<AST::Statement>>>();
+    
+    while(NotEof() && at().tokenType != Lexer::CloseBrace)
+    {
+        bodyFALSE->push_back(ParseStatement());
+    }
+
+    expect(Lexer::CloseBrace, "Unexpected token found while parsing function declaration expected closing brace '}' at the end of else statement.").value;
+
+    ifStmt->bodyFALSE = move(bodyFALSE);
+
+    return ifStmt;
 }
 
 unique_ptr<AST::FnDeclaration> Parser::ParseFnDeclaration()
@@ -92,9 +149,9 @@ unique_ptr<AST::FnDeclaration> Parser::ParseFnDeclaration()
         params.push_back(ident->symbol);
     }
 
-    auto body = make_unique<vector<unique_ptr<AST::Statement>>>();
-    
     expect(Lexer::OpenBrace, "Unexpected token found while parsing function declaration expected open brace '{' following function declaration.").value;
+    
+    auto body = make_unique<vector<unique_ptr<AST::Statement>>>();
     
     while(NotEof() && at().tokenType != Lexer::CloseBrace)
     {

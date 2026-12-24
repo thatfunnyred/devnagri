@@ -1,7 +1,16 @@
-LET Object = {name: "bob smith" }
-PRINT(Object.name)
-
-LET SOMETHING = 1
+LET SOMETHING = 3
 LET OTHERTHING = 2
 
 PRINT(SOMETHING != OTHERTHING)
+
+IF(SOMETHING == OTHERTHING)
+{
+    PRINT("The statement was true.")
+}ELSE{
+    IF(SOMETHING == 1)
+    {
+        PRINT("SOMETHING IS 1")
+    }ELSE{
+        PRINT("SOMETHINS IS NOT 1")
+    }
+}

@@ -19,6 +19,7 @@ class AST
             AssignmentExpr,
             VarDeclar,
             FnDeclar,
+            IfStmt,
             MemberExpr,
             CallExpr,
             ObjLiteral,
@@ -106,6 +107,43 @@ class AST
                 fnDec->body = move(this->CloneBody());
 
                 return fnDec;
+            }
+        };
+        
+        struct IfStatement : Statement {
+            NodeType GetType() override { return IfStmt; }
+            
+            unique_ptr<Expression> stmt;
+            optional<unique_ptr<vector<unique_ptr<Statement>>>> bodyTRUE;
+            optional<unique_ptr<vector<unique_ptr<Statement>>>> bodyFALSE;
+
+            unique_ptr<Statement> Clone() override 
+            {
+                auto ifStmt = make_unique<IfStatement>();
+
+                ifStmt->stmt.reset(static_cast<Expression*>(this->stmt->Clone().release()));
+                
+                if(this->bodyTRUE.has_value())
+                {
+                    ifStmt->bodyTRUE = make_unique<vector<unique_ptr<Statement>>>();
+
+                    for(const auto& statement : *this->bodyTRUE.value())
+                    {
+                        ifStmt->bodyTRUE.value()->push_back(statement->Clone());
+                    }
+                }
+
+                if(this->bodyFALSE.has_value())
+                {
+                    ifStmt->bodyFALSE = make_unique<vector<unique_ptr<Statement>>>();
+
+                    for(const auto& statement : *this->bodyFALSE.value())
+                    {
+                        ifStmt->bodyFALSE.value()->push_back(statement->Clone());
+                    }
+                }
+
+                return ifStmt;
             }
         };
         

@@ -38,6 +38,8 @@ class Lexer
             Let,
             Const,
             Fn,
+            If,
+            Else,
 
             // End of file type
             Eof
@@ -60,7 +62,9 @@ class Lexer
             {"CONST", Const},
             {"ADD", BinaryOperator},
             {"SUBTRACT", BinaryOperator},
-            {"FN", Fn}
+            {"FN", Fn},
+            {"IF", If},
+            {"ELSE", Else}
         };
         
         // utility function for basic operations
