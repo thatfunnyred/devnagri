@@ -68,6 +68,10 @@ unique_ptr<AST::Statement> Parser::ParseStatement()
             return ParseFnDeclaration();
         case Lexer::If:
             return ParseIfStatement();
+        case Lexer::For:
+            return ParseForStatement();
+        case Lexer::While:
+            return ParseWhileStatement();
         default: 
             return ParseExpression();
     }
@@ -92,7 +96,7 @@ unique_ptr<AST::IfStatement> Parser::ParseIfStatement()
 
     expect(Lexer::CloseParen, "unexpected token found while parsing, expected ')' at the end of IF statement.");
 
-    expect(Lexer::OpenBrace, "Unexpected token found while parsing if statement expected open brace '{' following if statement.").value;
+    expect(Lexer::OpenBrace, "Unexpected token found while parsing if statement expected open brace '{' following if statement.");
     
     auto bodyTRUE = make_unique<vector<unique_ptr<AST::Statement>>>();
     
@@ -101,7 +105,7 @@ unique_ptr<AST::IfStatement> Parser::ParseIfStatement()
         bodyTRUE->push_back(ParseStatement());
     }
 
-    expect(Lexer::CloseBrace, "Unexpected token found while parsing function declaration expected closing brace '}' at the end of if statement.").value;
+    expect(Lexer::CloseBrace, "Unexpected token found while parsing function declaration expected closing brace '}' at the end of if statement.");
 
     ifStmt->bodyTRUE = move(bodyTRUE);
 
@@ -111,8 +115,16 @@ unique_ptr<AST::IfStatement> Parser::ParseIfStatement()
     }
 
     eat();
+
+    if(at().tokenType == Lexer::If)
+    {
+        ifStmt->bodyFALSE = make_unique<vector<unique_ptr<AST::Statement>>>();
+        ifStmt->bodyFALSE.value()->push_back(ParseIfStatement());
+
+        return ifStmt;
+    }
     
-    expect(Lexer::OpenBrace, "Unexpected token found while parsing if statement expected open brace '{' following else statement.").value;
+    expect(Lexer::OpenBrace, "Unexpected token found while parsing if statement expected open brace '{' following else statement.");
     
     auto bodyFALSE = make_unique<vector<unique_ptr<AST::Statement>>>();
     
@@ -121,11 +133,87 @@ unique_ptr<AST::IfStatement> Parser::ParseIfStatement()
         bodyFALSE->push_back(ParseStatement());
     }
 
-    expect(Lexer::CloseBrace, "Unexpected token found while parsing function declaration expected closing brace '}' at the end of else statement.").value;
+    expect(Lexer::CloseBrace, "Unexpected token found while parsing function declaration expected closing brace '}' at the end of else statement.");
 
     ifStmt->bodyFALSE = move(bodyFALSE);
 
     return ifStmt;
+}
+
+unique_ptr<AST::ForStatement> Parser::ParseForStatement()
+{
+    eat();
+
+    expect(Lexer::OpenParen, "unexpected token found during parsing, expected '(' after FOR statement.");
+
+    auto forStmt = make_unique<AST::ForStatement>();
+
+    forStmt->defined = at().tokenType != Lexer::Let;
+    // if(!forStmt->defined) eat();
+
+    expect(Lexer::Let, "unexpected token found while parsing, expected LET for var definition");
+
+    if(at().tokenType != Lexer::Identifier)
+    {
+        cerr << "unexpected token found while parsing, expected an identifier after FOR statement" << endl;
+        exit(0);
+    }
+
+    forStmt->identifier = ParseExpression();
+
+    expect(Lexer::Colon, "unexpected token found while parsing expect token of type colon after identifier in for statement.");
+
+    forStmt->iterator = ParseExpression();
+
+    expect(Lexer::CloseParen, "unexpected token found while parsing, expected ')' at the end of FOR statement.");
+
+    expect(Lexer::OpenBrace, "Unexpected token found while parsing if statement expected open brace '{' following FOR statement.");
+
+    forStmt->body = make_unique<vector<unique_ptr<AST::Statement>>>();
+    
+    while(NotEof() && at().tokenType != Lexer::CloseBrace)
+    {
+        forStmt->body.value()->push_back(ParseStatement());
+    }
+
+    expect(Lexer::CloseBrace, "Unexpected token found while parsing if statement expected close brace '}' at the end of FOR statement.");
+
+    return forStmt;
+}
+
+unique_ptr<AST::WhileStatement> Parser::ParseWhileStatement()
+{
+    eat();
+
+    expect(Lexer::OpenParen, "unexpected token found during parsing, expected '(' after WHILE statement.");
+
+    auto stmt = ParseExpression();
+
+    // if(stmt->GetType() != AST::BinaryCompr)
+    // {
+    //     cerr << "statement inside the WHILE statement should be of type binary comparison." << endl;
+    //     exit(0);
+    // }
+    
+    auto whileStmt = make_unique<AST::WhileStatement>();
+    whileStmt->stmt = move(stmt);
+
+    expect(Lexer::CloseParen, "unexpected token found while parsing, expected ')' at the end of WHILE statement.");
+
+    expect(Lexer::OpenBrace, "Unexpected token found while parsing if statement expected open brace '{' following WHILE statement.");
+    
+    auto body = make_unique<vector<unique_ptr<AST::Statement>>>();
+    
+    while(NotEof() && at().tokenType != Lexer::CloseBrace)
+    {
+        body->push_back(ParseStatement());
+    }
+
+    whileStmt->body = move(body);
+
+    expect(Lexer::CloseBrace, "Unexpected token found while parsing function declaration expected closing brace '}' at the end of WHILE statement.");
+
+    return whileStmt;
 }
 
 unique_ptr<AST::FnDeclaration> Parser::ParseFnDeclaration()

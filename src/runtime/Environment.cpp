@@ -16,6 +16,7 @@ int Environment::createDefaultScope()
     DeclareVar("FALSE", Values::MAKE_BOOL(false), true);
     
     DeclareVar("PRINT", Values::MAKE_NATIVE_FN(&NativeFunctions::print), true);
+    DeclareVar("GETINPUT", Values::MAKE_NATIVE_FN(&NativeFunctions::getInput), true);
 
     return 0;
 }

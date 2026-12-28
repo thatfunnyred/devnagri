@@ -42,3 +42,11 @@ unique_ptr<Values::RuntimeVal> NativeFunctions::print(unique_ptr<vector<unique_p
 
     return Values::MAKE_NULL();
 }
+
+unique_ptr<Values::RuntimeVal> NativeFunctions::getInput(unique_ptr<vector<unique_ptr<Values::RuntimeVal>>> args, Environment* env)
+{
+    string input;
+    cin >> input;
+
+    return Values::MAKE_STRING(input);
+}

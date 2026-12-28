@@ -9,23 +9,35 @@ using namespace std;
 class AST
 {
     public:
+
+        // Types of AST nodes used in the language
         enum NodeType {
+            // STATEMENTS
             Progr,
-            NumLiteral,
-            StrLiteral,
-            Ident,
-            BinaryExpr,
-            BinaryCompr,
-            AssignmentExpr,
             VarDeclar,
             FnDeclar,
             IfStmt,
+            ForStmt,
+            WhileStmt,
+
+            // EXPRESSIONS
+            Ident,
+            AssignmentExpr,
+            BinaryExpr,
+            BinaryCompr,
             MemberExpr,
             CallExpr,
-            ObjLiteral,
-            Prop
+            Prop,
+
+            // LITERALS
+            NumLiteral,
+            StrLiteral,
+
+            // MISCELLANEOUS
+            ObjLiteral
         };
 
+        // Statement, parent of all nodes, contains set default functions to be overriden by the children.
         struct Statement {
             virtual NodeType GetType() = 0;
             virtual unique_ptr<Statement> Clone() = 0;
@@ -33,296 +45,219 @@ class AST
             virtual ~Statement() = default;
         };
 
+        // Program, contains the entire code base of a file, only one of these exist in each file.
+        // contains statements to be run
         struct Program : Statement {
+            // GetType() -> returns Progr as the type
             NodeType GetType() override { return Progr; }
             
+            // data stored in the node
             vector<unique_ptr<Statement>> body;
 
-            unique_ptr<Statement> Clone() override
-            { 
-                auto program = make_unique<Program>();
-                
-                vector<unique_ptr<Statement>> clonedBody;
-                for(const auto& stmt : this->body)
-                {
-                    clonedBody.push_back(stmt->Clone());
-                }
-
-                program->body = move(clonedBody);
-
-                return program;
-            }
+            // Clones the node
+            unique_ptr<Statement> Clone() override;
         };
         
+        // Expression, parent to the nodes that are expressions such as assignment, comparison, etc.
         struct Expression : Statement { };
         
+        // VarDeclaration, variable declaration, contains values such as "isConstant" (Tells if the variable can be redefined),
+        // "identifier" (contains the symbol), "value" (contains the actual value for the variable can be empty)
         struct VarDeclaration : Statement {
             NodeType GetType() override { return VarDeclar; }
             
+            // data stored in the node
             bool isConstant;
             string identifier;
-            optional<unique_ptr<Expression>> value;
+            unique_ptr<Expression> value;
             
-            unique_ptr<Statement> Clone() override 
-            { 
-                auto varDec = make_unique<VarDeclaration>();
-                varDec->isConstant = this->isConstant;
-                varDec->identifier = this->identifier;
-
-                if(this->value.has_value())
-                {
-                    auto valStmt = this->value.value()->Clone();
-                    unique_ptr<Expression> valExpr(static_cast<Expression*>(valStmt.release()));
-                    varDec->value = move(valExpr);
-                }
-
-                return varDec;
-            }
+            // Clones the node
+            unique_ptr<Statement> Clone() override;
         };
         
+        // FnDeclaration, node to declare a function, contains "name" (identifier for the function), 
+        // "parameters" (data the function requires to be executed), "body" (statements that make up the function)
         struct FnDeclaration : Statement {
             NodeType GetType() override { return FnDeclar; }
             
+            // data stored in the node
             string name;
             vector<string> parameters;
-            unique_ptr<vector<unique_ptr<Statement>>> body;
+            vector<unique_ptr<Statement>> body;
+            
+            // Clones the body of the node
+            vector<unique_ptr<Statement>> CloneBody();
 
-            unique_ptr<vector<unique_ptr<Statement>>> CloneBody() {
-                auto clonedBody = make_unique<vector<unique_ptr<Statement>>>();
-
-                for(const auto& statement : *body)
-                {
-                    clonedBody->push_back(statement->Clone());
-                }
-
-                return clonedBody;
-            }
-
-            unique_ptr<Statement> Clone() override 
-            {
-                auto fnDec = make_unique<FnDeclaration>();
-
-                fnDec->name = this->name;
-                fnDec->parameters = this->parameters;
-                fnDec->body = move(this->CloneBody());
-
-                return fnDec;
-            }
+            // Clones the node
+            unique_ptr<Statement> Clone() override;
         };
         
+        // IfStatement, node for if statement, contains "stmt" (stmt for the boolean value check of the if statement), 
+        // "bodyTRUE" (statements for the true case), "bodyFALSE" (statements for the false case)
         struct IfStatement : Statement {
             NodeType GetType() override { return IfStmt; }
             
+            // data stored in the node
             unique_ptr<Expression> stmt;
-            optional<unique_ptr<vector<unique_ptr<Statement>>>> bodyTRUE;
-            optional<unique_ptr<vector<unique_ptr<Statement>>>> bodyFALSE;
+            vector<unique_ptr<Statement>> bodyTRUE;
+            vector<unique_ptr<Statement>> bodyFALSE;
 
-            unique_ptr<Statement> Clone() override 
-            {
-                auto ifStmt = make_unique<IfStatement>();
-
-                ifStmt->stmt.reset(static_cast<Expression*>(this->stmt->Clone().release()));
-                
-                if(this->bodyTRUE.has_value())
-                {
-                    ifStmt->bodyTRUE = make_unique<vector<unique_ptr<Statement>>>();
-
-                    for(const auto& statement : *this->bodyTRUE.value())
-                    {
-                        ifStmt->bodyTRUE.value()->push_back(statement->Clone());
-                    }
-                }
-
-                if(this->bodyFALSE.has_value())
-                {
-                    ifStmt->bodyFALSE = make_unique<vector<unique_ptr<Statement>>>();
-
-                    for(const auto& statement : *this->bodyFALSE.value())
-                    {
-                        ifStmt->bodyFALSE.value()->push_back(statement->Clone());
-                    }
-                }
-
-                return ifStmt;
-            }
+            // clones the node
+            unique_ptr<Statement> Clone() override;
         };
         
-        struct NumericLiteral : Expression {
-            NodeType GetType() override { return NumLiteral; }
-            unique_ptr<Statement> Clone() override { return make_unique<NumericLiteral>(*this); }
-
-            int value = 0;
+        // ForStatement, node for for statement, contains "defined" (if the given variable is already defined), 
+        // "identifier" (symbol of the variable for the definition), "iterator" (the expression through which we have to iterate through),
+        // "body" (statements that make up the for function)
+        struct ForStatement : Statement {
+            NodeType GetType() override { return ForStmt; }
+            
+            // data stored in the node
+            bool defined;
+            unique_ptr<Expression> identifier;
+            unique_ptr<Expression> iterator;
+            vector<unique_ptr<Statement>> body;
+            
+            // clones the node
+            unique_ptr<Statement> Clone() override;
         };
         
-        struct StringLiteral : Expression {
-            NodeType GetType() override { return StrLiteral; }
-            unique_ptr<Statement> Clone() override { return make_unique<StringLiteral>(*this); }
+        // WhileStatement, node for while statement, contains "stmt" (the boolean value check for while statement),
+        // "body" (statements inside of the while statement)
+        struct WhileStatement : Statement {
+            NodeType GetType() override { return WhileStmt; }
+            
+            // data stored in the node
+            unique_ptr<Expression> stmt;
+            vector<unique_ptr<Statement>> body;
 
-            string value = "";
+            // clones the node
+            unique_ptr<Statement> Clone() override;
         };
 
+        // Identifier, node for identifier, contains "symbol" (symbol for the variable or name of the function)
+        struct Identifier : Expression {
+            NodeType GetType() override { return Ident; }
+
+            // data stored in the node
+            string symbol;
+
+            // clones the node
+            unique_ptr<Statement> Clone() override { return make_unique<Identifier>(*this); }
+        };
+        
+        // AssignmentExpression, node for the assignment expression, contains "assigne" (the expression, to be assigned),
+        // "value" (the value the assigne will be assigned)
         struct AssignmentExpression : Expression {
             NodeType GetType() override { return AssignmentExpr; }
             
+            // data stored in the node
             unique_ptr<Expression> assigne; 
             unique_ptr<Expression> value;
 
-            unique_ptr<Statement> Clone() override 
-            { 
-                auto assignExpr = make_unique<AssignmentExpression>();
-
-                auto assigneStmt = this->assigne->Clone();
-                auto valueStmt = this->value->Clone();
-
-                assignExpr->assigne.reset(static_cast<Expression*>(assigneStmt.release()));
-                assignExpr->value.reset(static_cast<Expression*>(valueStmt.release()));
-
-                return assignExpr;
-            }   
+            // clones the node
+            unique_ptr<Statement> Clone() override;
         };
-        
-        struct Identifier : Expression {
-            NodeType GetType() override { return Ident; }
-            unique_ptr<Statement> Clone() override { return make_unique<Identifier>(*this); }
-            
-            string symbol;
-        };
-        
+
+        // BinaryExpression, node for the binary expression, contains "left" (the left side expression to be equated),
+        // "right" (the right side expression to be equated), "oper" (the operator, defines what operation to be run on the two expressions)
         struct BinaryExpression : Expression {
             NodeType GetType() override { return BinaryExpr; }
             
+            // date stored in the node
             unique_ptr<Expression> left;
             unique_ptr<Expression> right;
             string oper;
 
-            unique_ptr<Statement> Clone() override 
-            { 
-                auto binaryExpr = make_unique<BinaryExpression>();
-
-                auto leftStmt = this->left->Clone();
-                auto rightStmt = this->right->Clone();
-
-                binaryExpr->oper = this->oper;
-                binaryExpr->left.reset(static_cast<Expression*>(leftStmt.release()));
-                binaryExpr->right.reset(static_cast<Expression*>(rightStmt.release()));
-            
-                return binaryExpr;
-            }  
+            // clones the node
+            unique_ptr<Statement> Clone() override;
         };
-        
+
+        // BinaryComparison, node for binary comparison, contains "left" (the left side expression to be compared),
+        // "right" (the right side expression to be compared), "compr" (the comparison value, defines what comparison method is used)
         struct BinaryComparison : Expression {
             NodeType GetType() override { return BinaryCompr; }
             
+            // data the node contains
             unique_ptr<Expression> left;
             unique_ptr<Expression> right;
             string compr;
 
-            unique_ptr<Statement> Clone() override 
-            { 
-                auto binaryCompr = make_unique<BinaryComparison>();
-
-                auto leftStmt = this->left->Clone();
-                auto rightStmt = this->right->Clone();
-
-                binaryCompr->compr = this->compr;
-                binaryCompr->left.reset(static_cast<Expression*>(leftStmt.release()));
-                binaryCompr->right.reset(static_cast<Expression*>(rightStmt.release()));
-            
-                return binaryCompr;
-            }  
+            // clones the node
+            unique_ptr<Statement> Clone() override;
         };
-        
-        struct CallExpression : Expression {
-            NodeType GetType() override { return CallExpr; }
-            
-            unique_ptr<Expression> caller;
-            unique_ptr<vector<unique_ptr<Expression>>> args;
 
-            unique_ptr<Statement> Clone() override
-            { 
-                auto callExpr = make_unique<CallExpression>();
-                
-                unique_ptr<Statement> callStmt = this->caller->Clone();
-                callExpr->caller.reset(static_cast<Expression*>(callStmt.release()));
-                
-                auto clonedArgs = make_unique<vector<unique_ptr<Expression>>>();
-                for(const auto& arg : *this->args)
-                {
-                    unique_ptr<Statement> argStmt = arg->Clone();
-                    clonedArgs->push_back(unique_ptr<Expression>(static_cast<Expression*>(argStmt.release())));
-                }
-
-                callExpr->args = move(clonedArgs);
-
-                return callExpr;
-            }
-        };
-        
+        // MemberExpression, node for member expression (foo.bar), contains "object" (the left side of the 'dot'),
+        // "property" (right side of the 'dot', the property of the object)
         struct MemberExpression : Expression {
             NodeType GetType() override { return MemberExpr; }
 
+            // data the node contains
             unique_ptr<Expression> object;
             unique_ptr<Expression> property;
             bool computed;
 
-            unique_ptr<Statement> Clone() override 
-            { 
-                auto memberExpr = make_unique<MemberExpression>();
+            // clones the node
+            unique_ptr<Statement> Clone() override;
+        };
 
-                auto objStmt = this->object->Clone();
-                auto propStmt = this->property->Clone();
-
-                memberExpr->computed = this->computed;
-                memberExpr->object.reset(static_cast<Expression*>(objStmt.release()));
-                memberExpr->property.reset(static_cast<Expression*>(propStmt.release()));
+        // CallExpression, node for call expression (foo()), contains "caller" (the function to be called),
+        // "args" (the arguements passed to the function, when it is called)
+        struct CallExpression : Expression {
+            NodeType GetType() override { return CallExpr; }
             
-                return memberExpr;
-            }
+            // data the node contains
+            unique_ptr<Expression> caller;
+            vector<unique_ptr<Expression>> args;
+
+            // clone the node
+            unique_ptr<Statement> Clone() override;
         };
         
+        // Property, node for property (foo: bar), contains "key" (the identifier, or the name for the value),
+        // "value" (the actual value corresponding to the key)
         struct Property : Expression {
             NodeType GetType() override { return Prop; }
             
+            // date the node contains
             string key; 
-            optional<unique_ptr<Expression>> value; 
+            unique_ptr<Expression> value; 
 
-            unique_ptr<Statement> Clone() override 
-            { 
-                auto prop = make_unique<Property>();
-
-                if(this->value.has_value())
-                {
-                    auto valueStmt = this->value.value()->Clone();
-                    unique_ptr<Expression> valExpr(static_cast<Expression*>(valueStmt.release()));
-                    prop->value = move(valExpr);
-                }
-
-                prop->key = this->key;
-            
-                return prop;
-            }
+            // clone the node
+            unique_ptr<Statement> Clone() override;
         };
         
+        // NumericLiteral, node for numeric literal, contains "value" (numeric value)
+        struct NumericLiteral : Expression {
+            NodeType GetType() override { return NumLiteral; }
+            
+            // data the node contains
+            int value = 0;
+
+            // clones the node
+            unique_ptr<Statement> Clone() override { return make_unique<NumericLiteral>(*this); }
+        };
+        
+        // StringLiteral, node for string literal, contains "value" (string value)
+        struct StringLiteral : Expression {
+            NodeType GetType() override { return StrLiteral; }
+            
+            // data the node contains
+            string value = "";
+
+            // clones the node
+            unique_ptr<Statement> Clone() override { return make_unique<StringLiteral>(*this); }
+        };
+        
+        // ObjectLiteral, node for object literal, contains "properties" ({foo: bar}, array of Properties)
         struct ObjectLiteral : Expression {
             NodeType GetType() override { return ObjLiteral; }
 
-            unique_ptr<vector<unique_ptr<Property>>> properties;
+            // data the node contains
+            vector<unique_ptr<Property>> properties;
 
-            unique_ptr<Statement> Clone() override
-            { 
-                auto objLiteral = make_unique<ObjectLiteral>();
-                
-                auto clonedprops = make_unique<vector<unique_ptr<Property>>>();
-                for(const auto& prop : *this->properties)
-                {
-                    unique_ptr<Statement> propStmt = prop->Clone();
-                    clonedprops->push_back(unique_ptr<Property>(static_cast<Property*>(propStmt.release())));
-                }
-
-                objLiteral->properties = move(clonedprops);
-
-                return objLiteral;
-            }
+            // clones the node
+            unique_ptr<Statement> Clone() override;
         };
 
         static void Debug(Statement& node, int depth = 0);

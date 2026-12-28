@@ -40,6 +40,8 @@ class Lexer
             Fn,
             If,
             Else,
+            For,
+            While,
 
             // End of file type
             Eof
@@ -64,7 +66,9 @@ class Lexer
             {"SUBTRACT", BinaryOperator},
             {"FN", Fn},
             {"IF", If},
-            {"ELSE", Else}
+            {"ELSE", Else},
+            {"FOR", For},
+            {"WHILE", While}
         };
         
         // utility function for basic operations

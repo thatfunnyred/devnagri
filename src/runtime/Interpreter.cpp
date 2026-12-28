@@ -76,6 +76,72 @@ unique_ptr<Values::RuntimeVal> Interpreter::EvaluateIfStatement(AST::IfStatement
     return Values::MAKE_NULL();
 }
 
+unique_ptr<Values::RuntimeVal> Interpreter::EvaluateForStatement(AST::ForStatement* forStmt, Environment* env)
+{
+    // if(!forStmt->defined)
+    // {
+        auto* identNode = static_cast<AST::Identifier*>(forStmt->identifier.get());
+        env->DeclareVar(identNode->symbol, Values::MAKE_NUMBER(0), false);
+    // }
+
+    auto iteratorVal = Evaluate(forStmt->iterator.get(), env);
+
+    if(iteratorVal->GetType() != Values::NumberValue)
+    {
+        cerr << "expected a numeric value for iterator in for statement." << endl;
+        exit(0);
+    }
+
+    auto* iteratorNumVal = static_cast<Values::NumberVal*>(iteratorVal.get());
+
+    int i = 0;
+    while(i < iteratorNumVal->value)
+    {
+        const auto scope = make_unique<Environment>(env);
+        for(const auto& stmt : *forStmt->body.value())
+        {
+            Evaluate(stmt.get(), scope.get()); 
+        }
+        
+        auto* numVal = static_cast<Values::NumberVal*>(env->LookupVar(identNode->symbol).get());
+        i = numVal->value + 1;
+        env->AssignVar(identNode->symbol, Values::MAKE_NUMBER(i));
+    }
+
+    return Values::MAKE_NULL();
+}
+
+unique_ptr<Values::RuntimeVal> Interpreter::EvaluateWhileStatement(AST::WhileStatement* whileStmt, Environment* env)
+{
+    auto value = Evaluate(whileStmt->stmt.get(), env);
+
+    if(value->GetType() != Values::BoolValue)
+    {
+        cerr << "The statement inside a if block should be of type boolean, unexpected statement given." << endl;
+        exit(0);
+    }
+
+    auto* boolVal = static_cast<Values::BoolVal*>(value.get());
+    bool stmtVal = boolVal->value;
+
+    while(stmtVal)
+    {
+        const auto scope = make_unique<Environment>(env);
+        if(!whileStmt->body.has_value()) break;
+
+        for(const auto& stmt : *whileStmt->body.value())
+        {
+            Evaluate(stmt.get(), scope.get()); 
+        }
+        
+        auto updatedValue = Evaluate(whileStmt->stmt.get(), env);
+        auto* updatedBoolVal = static_cast<Values::BoolVal*>(updatedValue.get());
+        stmtVal = updatedBoolVal->value;
+    }
+
+    return Values::MAKE_NULL();
+}
+
 unique_ptr<Values::RuntimeVal> Interpreter::EvaluateObjectExpression(AST::ObjectLiteral* objNode, Environment* env)
 {
     auto properties = make_unique<unordered_map<string, unique_ptr<Values::RuntimeVal>>>();
@@ -147,6 +213,23 @@ unique_ptr<Values::RuntimeVal> Interpreter::EvaluateBinaryComparison(AST::Binary
         {
             boolVal->value = boolLHS->value != boolRHS->value;
             
+            return boolVal;
+        }
+    }else if(lhs->GetType() == Values::StringValue && rhs->GetType() == Values::StringValue)
+    {
+        auto* stringLHS = static_cast<Values::StringVal*>(lhs.get());
+        auto* stringRHS = static_cast<Values::StringVal*>(rhs.get());
+        string compr = binaryCompr->compr;
+
+        if(compr == "==")
+        {
+            boolVal->value = stringLHS->value == stringRHS->value;
+            
+            return boolVal;
+        }else if(compr == "!=")
+        {
+            boolVal->value = stringLHS->value != stringRHS->value;
+
             return boolVal;
         }
 
@@ -330,6 +413,20 @@ unique_ptr<Values::RuntimeVal> Interpreter::Evaluate(AST::Statement* astNode, En
             auto* ifStmtNode = static_cast<AST::IfStatement*>(astNode);
             
             return EvaluateIfStatement(ifStmtNode, env);
+        }
+
+        case AST::ForStmt:
+        {
+            auto* forStmtNode = static_cast<AST::ForStatement*>(astNode);
+            
+            return EvaluateForStatement(forStmtNode, env);
+        }
+
+        case AST::WhileStmt:
+        {
+            auto* whileStmtNode = static_cast<AST::WhileStatement*>(astNode);
+            
+            return EvaluateWhileStatement(whileStmtNode, env);
         }
 
         case AST::CallExpr:
