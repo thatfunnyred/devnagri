@@ -33,8 +33,8 @@ class Parser {
         unique_ptr<AST::Expression> ParseCallExpression(unique_ptr<AST::Expression> member);
         unique_ptr<AST::Expression> ParseMemberExpression();
         unique_ptr<AST::Expression> ParseStringLiteral();
-        unique_ptr<vector<unique_ptr<AST::Expression>>> ParseArgs();
-        unique_ptr<vector<unique_ptr<AST::Expression>>> ParseArgsList();
+        vector<unique_ptr<AST::Expression>> ParseArgs();
+        vector<unique_ptr<AST::Expression>> ParseArgsList();
         unique_ptr<AST::Expression> ParseBinaryComparison();
 
     public:

@@ -21,7 +21,7 @@ unique_ptr<Values::RuntimeVal> Interpreter::EvaluateProgram(AST::Program* progra
 unique_ptr<Values::RuntimeVal> Interpreter::EvaluateVarDeclaration(AST::VarDeclaration* varDec, Environment* env)
 {
     // FIX AND ADD DEFAULT VALUES TO VARIABLES
-    auto value = varDec->value.has_value() ? Evaluate(varDec->value.value().get(), env) : Values::MAKE_NULL();
+    auto value = varDec->value != nullptr ? Evaluate(varDec->value.get(), env) : Values::MAKE_NULL();
 
     return env->DeclareVar(varDec->identifier, value->Clone(), varDec->isConstant);
 }
@@ -51,21 +51,21 @@ unique_ptr<Values::RuntimeVal> Interpreter::EvaluateIfStatement(AST::IfStatement
     }
 
     auto boolStmt = static_cast<Values::BoolVal*>(value.get());
-    if(boolStmt->value && ifStmt->bodyTRUE.has_value())
+    if(boolStmt->value && ifStmt->bodyTRUE.size() > 0)
     {
         unique_ptr<Values::RuntimeVal> result = Values::MAKE_NULL();
         const auto scopeTRUE = make_unique<Environment>(env);
-        for(const auto& stmt : *ifStmt->bodyTRUE.value())
+        for(const auto& stmt : ifStmt->bodyTRUE)
         {
             result = move(Evaluate(stmt.get(), scopeTRUE.get())); 
         }
 
         return result;
-    }else if(!boolStmt->value && ifStmt->bodyFALSE.has_value())
+    }else if(!boolStmt->value && ifStmt->bodyFALSE.size() > 0)
     {
         unique_ptr<Values::RuntimeVal> result = Values::MAKE_NULL();
         const auto scopeTRUE = make_unique<Environment>(env);
-        for(const auto& stmt : *ifStmt->bodyFALSE.value())
+        for(const auto& stmt : ifStmt->bodyFALSE)
         {
             result = move(Evaluate(stmt.get(), scopeTRUE.get())); 
         }
@@ -98,7 +98,7 @@ unique_ptr<Values::RuntimeVal> Interpreter::EvaluateForStatement(AST::ForStateme
     while(i < iteratorNumVal->value)
     {
         const auto scope = make_unique<Environment>(env);
-        for(const auto& stmt : *forStmt->body.value())
+        for(const auto& stmt : forStmt->body)
         {
             Evaluate(stmt.get(), scope.get()); 
         }
@@ -127,9 +127,9 @@ unique_ptr<Values::RuntimeVal> Interpreter::EvaluateWhileStatement(AST::WhileSta
     while(stmtVal)
     {
         const auto scope = make_unique<Environment>(env);
-        if(!whileStmt->body.has_value()) break;
+        if(whileStmt->body.size() == 0) break;
 
-        for(const auto& stmt : *whileStmt->body.value())
+        for(const auto& stmt : whileStmt->body)
         {
             Evaluate(stmt.get(), scope.get()); 
         }
@@ -146,12 +146,12 @@ unique_ptr<Values::RuntimeVal> Interpreter::EvaluateObjectExpression(AST::Object
 {
     auto properties = make_unique<unordered_map<string, unique_ptr<Values::RuntimeVal>>>();
 
-    for(int i = 0; i < objNode->properties->size(); i++)
+    for(int i = 0; i < objNode->properties.size(); i++)
     {
-        auto& prop = *objNode->properties->at(i);
-        if(prop.value.has_value())
+        auto& prop = *objNode->properties[i];
+        if(prop.value != nullptr)
         {
-            properties->insert_or_assign(prop.key, move(Evaluate(prop.value.value().get(), env)));
+            properties->insert_or_assign(prop.key, move(Evaluate(prop.value.get(), env)));
 
             continue;
         }
@@ -314,9 +314,9 @@ unique_ptr<Values::RuntimeVal> Interpreter::EvaluateAssignmentExpression(AST::As
 unique_ptr<Values::RuntimeVal> Interpreter::EvaluateCallExpression(AST::CallExpression* callExpr, Environment* env)
 {
     auto args = make_unique<vector<unique_ptr<Values::RuntimeVal>>>();
-    for(int i = 0; i < callExpr->args->size(); i++)
+    for(int i = 0; i < callExpr->args.size(); i++)
     {
-        args->push_back(Evaluate(callExpr->args->at(i).get(), env));
+        args->push_back(Evaluate(callExpr->args[i].get(), env));
     }
 
     auto expr = Evaluate(callExpr->caller.get(), env);
@@ -337,7 +337,7 @@ unique_ptr<Values::RuntimeVal> Interpreter::EvaluateCallExpression(AST::CallExpr
         }
 
         unique_ptr<Values::RuntimeVal> result = Values::MAKE_NULL();
-        for(const auto& stmt : *fnNode->body)
+        for(const auto& stmt : fnNode->body)
         {
             result = move(Evaluate(stmt.get(), fnScope.get())); 
         }

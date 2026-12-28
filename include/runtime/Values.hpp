@@ -92,13 +92,10 @@ class Values
                 fnNode->parameters = this->parameters;
                 fnNode->declarationEnv = this->declarationEnv;
 
-                auto clonedBody = make_unique<vector<unique_ptr<AST::Statement>>>();
-                for(const auto& statement : *body)
+                for(const auto& statement : body)
                 {
-                    clonedBody->push_back(statement->Clone());
+                    fnNode->body.push_back(statement->Clone());
                 }
-
-                fnNode->body = move(clonedBody);
 
                 return fnNode;
             }
@@ -106,7 +103,7 @@ class Values
             string name;
             vector<string> parameters;
             Environment* declarationEnv;
-            unique_ptr<vector<unique_ptr<AST::Statement>>> body;
+            vector<unique_ptr<AST::Statement>> body;
         };
 
         unique_ptr<NullVal> static MAKE_NULL();
