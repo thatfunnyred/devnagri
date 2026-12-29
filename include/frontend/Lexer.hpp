@@ -10,31 +10,31 @@ class Lexer
 
         // Enum definition for all types of tokens supported in the language
         enum TOKEN_TYPE {
-            // Values
+            // VALUES
             Number,
             String,
 
-            // var
+            // VAR
             Identifier,
 
-            // operands
+            // OPERANDS
             Equals,
             OpenParen,
             CloseParen,
             SemiColon,
-            Colon,
-            Comma,
             OpenBrace,
             CloseBrace,
             OpenBracket,
             CloseBracket,
             BinaryOperator,
-            Dot,
             Exclamation,
             GreaterThan,
             LessThan,
+            Comma,
+            Colon,
+            Dot,
 
-            // definition for var
+            // KEYWORDS
             Let,
             Const,
             Fn,
@@ -43,7 +43,7 @@ class Lexer
             For,
             While,
 
-            // End of file type
+            // ENDOFFILE
             Eof
         };
 
@@ -53,22 +53,27 @@ class Lexer
             TOKEN_TYPE tokenType;
         };
 
-        // tokenize function written at .cpp file
+        // toknize the string or code
         std::vector<TOKEN> Tokenize(const string& sourceCode);
 
     private:
 
         // Store and allocate known keywords
         std::unordered_map<string, TOKEN_TYPE> KEYWORDS = {
+            // ASSIGNMENTS
             {"LET", Let},
             {"CONST", Const},
+
+            // OPERATORS
             {"ADD", BinaryOperator},
             {"SUBTRACT", BinaryOperator},
-            {"FN", Fn},
-            {"IF", If},
-            {"ELSE", Else},
-            {"FOR", For},
-            {"WHILE", While}
+
+            // SYNTAX
+            {"FN", Fn}, // Function
+            {"IF", If}, // If
+            {"ELSE", Else}, // Else
+            {"FOR", For}, // For
+            {"WHILE", While} // While
         };
         
         // utility function for basic operations
