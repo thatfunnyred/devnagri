@@ -92,13 +92,13 @@ class AST
             unique_ptr<Statement> Clone() override;
         };
         
-        // IfStatement, node for if statement, contains "stmt" (stmt for the boolean value check of the if statement), 
+        // IfStatement, node for if statement, contains "stmt" (statement for the boolean value check of the if statement), 
         // "bodyTRUE" (statements for the true case), "bodyFALSE" (statements for the false case)
         struct IfStatement : Statement {
             NodeType GetType() override { return IfStmt; }
             
             // data stored in the node
-            unique_ptr<Expression> stmt;
+            unique_ptr<Expression> expr;
             vector<unique_ptr<Statement>> bodyTRUE;
             vector<unique_ptr<Statement>> bodyFALSE;
 
@@ -128,7 +128,7 @@ class AST
             NodeType GetType() override { return WhileStmt; }
             
             // data stored in the node
-            unique_ptr<Expression> stmt;
+            unique_ptr<Expression> expr;
             vector<unique_ptr<Statement>> body;
 
             // clones the node

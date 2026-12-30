@@ -17,6 +17,7 @@ int Environment::createDefaultScope()
     
     DeclareVar("PRINT", Values::MAKE_NATIVE_FN(&NativeFunctions::print), true);
     DeclareVar("GETINPUT", Values::MAKE_NATIVE_FN(&NativeFunctions::getInput), true);
+    DeclareVar("TOINT", Values::MAKE_NATIVE_FN(&NativeFunctions::toint), true);
 
     return 0;
 }

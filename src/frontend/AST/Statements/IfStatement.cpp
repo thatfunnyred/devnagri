@@ -7,7 +7,7 @@ unique_ptr<AST::Statement> AST::IfStatement::Clone()
     
     // clone and assign the statement from the current if statement to 
     // the clone if statement
-    ifStmt->stmt.reset(static_cast<Expression*>(stmt->Clone().release()));
+    ifStmt->expr.reset(static_cast<Expression*>(expr->Clone().release()));
     
     // assign bodyTRUE only if there are elements inside of the body
     if(bodyTRUE.size() > 0)

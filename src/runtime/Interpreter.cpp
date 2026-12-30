@@ -42,7 +42,7 @@ unique_ptr<Values::RuntimeVal> Interpreter::EvaluateFnDeclaration(AST::FnDeclara
 
 unique_ptr<Values::RuntimeVal> Interpreter::EvaluateIfStatement(AST::IfStatement* ifStmt, Environment* env)
 {
-    unique_ptr<Values::RuntimeVal> value = Evaluate(ifStmt->stmt.get(), env);
+    unique_ptr<Values::RuntimeVal> value = Evaluate(ifStmt->expr.get(), env);
 
     if(value->GetType() != Values::BoolValue)
     {
@@ -113,7 +113,7 @@ unique_ptr<Values::RuntimeVal> Interpreter::EvaluateForStatement(AST::ForStateme
 
 unique_ptr<Values::RuntimeVal> Interpreter::EvaluateWhileStatement(AST::WhileStatement* whileStmt, Environment* env)
 {
-    auto value = Evaluate(whileStmt->stmt.get(), env);
+    auto value = Evaluate(whileStmt->expr.get(), env);
 
     if(value->GetType() != Values::BoolValue)
     {
@@ -134,7 +134,7 @@ unique_ptr<Values::RuntimeVal> Interpreter::EvaluateWhileStatement(AST::WhileSta
             Evaluate(stmt.get(), scope.get()); 
         }
         
-        auto updatedValue = Evaluate(whileStmt->stmt.get(), env);
+        auto updatedValue = Evaluate(whileStmt->expr.get(), env);
         auto* updatedBoolVal = static_cast<Values::BoolVal*>(updatedValue.get());
         stmtVal = updatedBoolVal->value;
     }

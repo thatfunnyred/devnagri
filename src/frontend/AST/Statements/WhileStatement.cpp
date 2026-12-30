@@ -5,7 +5,7 @@ unique_ptr<AST::Statement> AST::WhileStatement::Clone() {
     auto whileStmt = make_unique<WhileStatement>();
     
     // clone, release and assign the stmt from the current node to the clone WhileStatement
-    whileStmt->stmt.reset(static_cast<Expression*>(stmt->Clone().release()));
+    whileStmt->expr.reset(static_cast<Expression*>(expr->Clone().release()));
     
     // check if the body from the current node is empty,
     // return the clone forStmt 

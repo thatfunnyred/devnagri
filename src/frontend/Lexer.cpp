@@ -66,11 +66,11 @@ vector<Lexer::TOKEN> Lexer::Tokenize(const string& sourceCode)
                 i++;
 
                 // loop through the str until the character is closing '"'
-                while(i + 1 < src.size() && src[i + 1] != '"')
+                while(i < src.size() && src[i] != '"')
                 {
 
                     // assign the value to the string and advance
-                    str += src[i + 1];
+                    str += src[i];
                     i++;
                 }
 

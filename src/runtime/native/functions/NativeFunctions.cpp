@@ -50,3 +50,12 @@ unique_ptr<Values::RuntimeVal> NativeFunctions::getInput(unique_ptr<vector<uniqu
 
     return Values::MAKE_STRING(input);
 }
+
+unique_ptr<Values::RuntimeVal> NativeFunctions::toint(unique_ptr<vector<unique_ptr<Values::RuntimeVal>>> args, Environment* env)
+{
+    if (!args) return Values::MAKE_NULL();
+
+    int num = stoi(static_cast<Values::StringVal*>(args->at(0).get())->value);
+    
+    return Values::MAKE_NUMBER(num);
+}

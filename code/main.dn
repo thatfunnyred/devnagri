@@ -1,11 +1,19 @@
-LET X = 2 ADD 8 SUBTRACT 2
+LET NUM = 123
+LET NOTFOUND = TRUE
 
-LET SOMETHING = TRUE
-WHILE(SOMETHING)
+WHILE(NOTFOUND)
 {
-    X = X + 1
-    SOMETHING = (X < 20)
-
-    PRINT(X)
+    PRINT("Choose a number: ")
+    LET INPUT = TOINT(GETINPUT())
+    IF(NUM > INPUT)
+    {
+        PRINT("Greater than the current guess, try again.")
+    }ELSE IF(NUM < INPUT)
+    {
+        PRINT("Lesser than the current guess, try again.")
+    }ELSE IF(NUM == INPUT)
+    {
+        PRINT("YOU WON!!")
+        NOTFOUND = FALSE
+    }
 }
-
