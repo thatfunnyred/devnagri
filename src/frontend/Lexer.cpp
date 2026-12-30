@@ -1,5 +1,8 @@
-#include <iostream>
 #include "frontend/Lexer.hpp"
+#include "utils/Logger.hpp"
+#include "utils/ERRORS.hpp"
+
+#include <iostream>
 #include <vector>
 #include <cctype>
 #include <string_view>
@@ -32,7 +35,7 @@ bool Lexer::IsSkippable(const char c) { return c == ' ' || c == '\n'; }
 vector<Lexer::TOKEN> Lexer::Tokenize(const string& sourceCode)
 {
     vector<Lexer::TOKEN> tokens;
-    int line;
+    int line = 1;
 
     // splits the string to a vector of characters
     vector<char> src = SplitString(sourceCode);
@@ -62,11 +65,13 @@ vector<Lexer::TOKEN> Lexer::Tokenize(const string& sourceCode)
             {
                 string str;
 
+                int initLine = line;
+
                 // advance to the next character after the opening '"'
                 i++;
 
                 // loop through the str until the character is closing '"'
-                while(i < src.size() && src[i] != '"')
+                while(i < src.size() - 1 && src[i] != '"')
                 {
 
                     // assign the value to the string and advance
@@ -79,7 +84,8 @@ vector<Lexer::TOKEN> Lexer::Tokenize(const string& sourceCode)
                 {
 
                     // log error and exit with code SUCCESS
-                    cerr << "expect string to be closed with quotes, none mentioned. The string was never closed." << endl;
+                    string error = ERRORS::GenerateError(ERRORS::UNTERMINATED_STRING_LITERAL, {to_string(initLine)});
+                    Logger::Log(Logger::ERROR, error);
                     exit(0);
                 }
 
@@ -224,7 +230,8 @@ vector<Lexer::TOKEN> Lexer::Tokenize(const string& sourceCode)
                 }else if(!IsSkippable(src[i])) {
 
                     // throw an error if an unrecognised character is found
-                    cerr << "unrecognised characted found in source at line " + line << endl;
+                    string error = ERRORS::GenerateError(ERRORS::UNRECOGNISED_CHARACTER, {to_string(line)});
+                    Logger::Log(Logger::ERROR, error);
                     exit(0);
                 }
                 break;

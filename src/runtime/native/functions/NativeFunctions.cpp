@@ -20,7 +20,7 @@ unique_ptr<Values::RuntimeVal> NativeFunctions::print(unique_ptr<vector<unique_p
 
             case Values::StringValue:
                 cout << static_cast<Values::StringVal*>(arg.get())->value;
-                break;
+            break;
 
             case Values::BoolValue:
                 cout << (static_cast<Values::BoolVal*>(arg.get())->value ? "true" : "false");
@@ -34,11 +34,10 @@ unique_ptr<Values::RuntimeVal> NativeFunctions::print(unique_ptr<vector<unique_p
                 cout << "[native function]";
                 break;
         }
-
-        cout << " ";
+        
+        cout << endl;
     }
 
-    cout << endl;
 
     return Values::MAKE_NULL();
 }

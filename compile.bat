@@ -45,6 +45,7 @@ src/runtime/Interpreter.cpp ^
 src/runtime/Values.cpp ^
 src/runtime/Environment.cpp ^
 src/runtime/native/functions/NativeFunctions.cpp ^
+src/utils/Logger.cpp ^
 -o test/devnagri.exe -lws2_32
 
 if %errorlevel% equ 0 (
